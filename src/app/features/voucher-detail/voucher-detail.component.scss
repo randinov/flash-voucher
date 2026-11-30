@@ -1,0 +1,14 @@
+.detail-panel {
+  background: var(--fvh-surface-white);
+  border: 1px solid var(--fvh-border-hairline);
+  border-radius: var(--fvh-radius-panel);
+  box-shadow: var(--fvh-shadow-card);
+}
+
+.countdown-box {
+  background: var(--fvh-purple-night);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+}

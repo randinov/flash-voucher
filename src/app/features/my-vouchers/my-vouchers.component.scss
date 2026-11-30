@@ -1,0 +1,23 @@
+.wallet-item {
+  background: var(--fvh-surface-white);
+  border: 1.5px solid var(--fvh-border-hairline);
+  border-radius: var(--fvh-radius-card);
+  box-shadow: var(--fvh-shadow-card);
+  transition: border-color 0.15s ease;
+
+  &--selected {
+    border-color: var(--fvh-purple-deep);
+  }
+}
+
+.qr-ticket {
+  background: var(--fvh-surface-white);
+  border-radius: var(--fvh-radius-panel);
+  box-shadow: var(--fvh-shadow-elevated);
+  overflow: hidden;
+
+  &__header {
+    background: var(--fvh-purple-deep);
+    color: #ffffff;
+  }
+}

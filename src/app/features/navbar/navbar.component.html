@@ -1,0 +1,144 @@
+<header class="fvh-navbar">
+  <!-- Role & Demo Controls Strip -->
+  <div class="bg-[#2A0F66] text-white text-xs px-4 py-1.5">
+    <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-[#FFC21A]">FLASH VOUCHER HUNTER</span>
+        <span class="text-white/60 hidden sm:inline">· Angular 19 Modular Build</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="store.setRole('customer')"
+          [class]="store.role() === 'customer' ? 'bg-[#FFC21A] text-[#17132B] font-bold px-2.5 py-0.5 rounded-full' : 'bg-white/10 text-white/85 px-2.5 py-0.5 rounded-full'">
+          Customer · Rani W.
+        </button>
+        <button
+          type="button"
+          (click)="store.setRole('merchant')"
+          [class]="store.role() === 'merchant' ? 'bg-[#FFC21A] text-[#17132B] font-bold px-2.5 py-0.5 rounded-full' : 'bg-white/10 text-white/85 px-2.5 py-0.5 rounded-full'">
+          Merchant · Dewi W.
+        </button>
+        <button
+          type="button"
+          (click)="store.resetDemo()"
+          class="bg-white/10 hover:bg-white/20 text-white px-2.5 py-0.5 rounded-full">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Desktop Header -->
+  <div *ngIf="store.role() === 'customer'" class="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-8">
+      <button type="button" (click)="store.navigate('home')" class="flex items-center gap-2.5 text-left">
+        <span class="fvh-navbar__brand-icon">⚡</span>
+        <span class="text-lg font-extrabold tracking-tight text-[#3D1A8C]">
+          Flash<span class="text-[#FF8A1F]">Voucher</span>Hunter
+        </span>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-6">
+        <button
+          type="button"
+          (click)="store.navigate('home')"
+          class="fvh-navbar__nav-link"
+          [class.fvh-navbar__nav-link--active]="store.activeScreen() === 'home'">
+          Discover
+        </button>
+        <button
+          type="button"
+          (click)="store.navigate('discover')"
+          class="fvh-navbar__nav-link"
+          [class.fvh-navbar__nav-link--active]="store.activeScreen() === 'discover'">
+          Flash Deals
+        </button>
+        <button
+          type="button"
+          (click)="store.navigate('missions')"
+          class="fvh-navbar__nav-link"
+          [class.fvh-navbar__nav-link--active]="store.activeScreen() === 'missions'">
+          Missions
+        </button>
+        <button
+          type="button"
+          (click)="store.navigate('wallet')"
+          class="fvh-navbar__nav-link"
+          [class.fvh-navbar__nav-link--active]="store.activeScreen() === 'wallet' || store.activeScreen() === 'qr'">
+          My Vouchers
+        </button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="hidden lg:flex items-center bg-[#F5F4F9] rounded-full px-3.5 py-2 w-64 border border-transparent focus-within:border-[#3D1A8C]">
+        <span class="text-xs text-[#8C87A0] mr-2">🔍</span>
+        <input
+          type="text"
+          [ngModel]="store.searchQuery()"
+          (ngModelChange)="onSearch($event)"
+          placeholder="Search vouchers or merchants"
+          class="bg-transparent text-xs font-medium text-[#17132B] outline-none w-full" />
+      </div>
+
+      <button
+        type="button"
+        (click)="store.navigate('missions')"
+        class="hidden sm:inline-flex items-center gap-1.5 bg-[#EDE7FA] text-[#3D1A8C] text-xs font-bold px-3 py-1.5 rounded-full tabular-nums">
+        ★ {{ store.loyaltyPoints() | number }} pts
+      </button>
+
+      <div class="hidden sm:flex items-center gap-1.5 bg-[#F5F4F9] px-3 py-1.5 rounded-full text-xs font-semibold text-[#17132B]">
+        <span class="text-[#3D1A8C]">📍</span>
+        <span>Jakarta</span>
+      </div>
+
+      <button type="button" (click)="store.navigate('wallet')" class="fvh-navbar__avatar" title="Rani W.">
+        RW
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Responsive Mobile Bottom Navigation (Customer) -->
+<nav
+  *ngIf="store.role() === 'customer'"
+  class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E8E5F2] px-2 py-2 flex items-center justify-around">
+  <button
+    type="button"
+    (click)="store.navigate('home')"
+    class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
+    [class.text-[#3D1A8C]]="store.activeScreen() === 'home'"
+    [class.text-[#8C87A0]]="store.activeScreen() !== 'home'">
+    <span>🏠</span>
+    <span>Home</span>
+  </button>
+  <button
+    type="button"
+    (click)="store.navigate('discover')"
+    class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
+    [class.text-[#3D1A8C]]="store.activeScreen() === 'discover'"
+    [class.text-[#8C87A0]]="store.activeScreen() !== 'discover'">
+    <span>🧭</span>
+    <span>Discover</span>
+  </button>
+  <button
+    type="button"
+    (click)="store.navigate('wallet')"
+    class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
+    [class.text-[#3D1A8C]]="store.activeScreen() === 'wallet' || store.activeScreen() === 'qr'"
+    [class.text-[#8C87A0]]="store.activeScreen() !== 'wallet' && store.activeScreen() !== 'qr'">
+    <span>🎟️</span>
+    <span>Vouchers</span>
+  </button>
+  <button
+    type="button"
+    (click)="store.navigate('missions')"
+    class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
+    [class.text-[#3D1A8C]]="store.activeScreen() === 'missions'"
+    [class.text-[#8C87A0]]="store.activeScreen() !== 'missions'">
+    <span>⭐</span>
+    <span>Missions</span>
+  </button>
+</nav>

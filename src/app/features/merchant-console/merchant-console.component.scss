@@ -1,0 +1,55 @@
+.merchant-shell {
+  min-height: calc(100vh - 32px);
+
+  &__sidebar {
+    background: var(--fvh-purple-night);
+    color: #ffffff;
+  }
+
+  &__nav-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+    transition: all 0.15s ease;
+
+    &--active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--fvh-yellow);
+      font-weight: 700;
+    }
+  }
+}
+
+.scanner-box {
+  background: #140C2E;
+  border-radius: 16px;
+  height: 175px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  &__reticle {
+    width: 96px;
+    height: 96px;
+    border: 2.5px solid var(--fvh-yellow);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__laser {
+    width: 72px;
+    height: 3px;
+    background: var(--fvh-orange);
+    box-shadow: 0 0 12px var(--fvh-orange);
+    border-radius: 99px;
+  }
+}

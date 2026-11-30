@@ -1,0 +1,78 @@
+<section class="max-w-[780px] mx-auto px-4 sm:px-6 py-7 pb-24 space-y-5">
+  <h1 class="text-2xl sm:text-3xl font-extrabold text-[#17132B]">Missions</h1>
+
+  <!-- Points Card -->
+  <div class="missions-hero p-6">
+    <div class="flex items-start justify-between">
+      <div>
+        <span class="text-[11px] font-bold tracking-wider uppercase text-white/75">YOUR POINTS</span>
+        <div class="text-3xl sm:text-4xl font-extrabold text-[#FFC21A] mt-1 tabular-nums">
+          {{ store.loyaltyPoints() | number }}
+        </div>
+      </div>
+      <span class="bg-white/15 text-[#FFC21A] text-xs font-bold px-3 py-1 rounded-full">
+        ★ Gold Hunter
+      </span>
+    </div>
+
+    <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden mt-4 mb-2">
+      <div class="h-full bg-gradient-to-r from-[#FFC21A] to-[#FF8A1F]" style="width: 81%"></div>
+    </div>
+    <p class="text-xs text-white/80 tabular-nums">550 pts to Platinum Hunter</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex items-center gap-2">
+    <button
+      *ngFor="let t of tabs"
+      type="button"
+      (click)="activeTab = t"
+      [class]="activeTab === t ? 'bg-[#3D1A8C] text-white text-xs font-bold px-4 py-2 rounded-full' : 'bg-white border border-[#E8E5F2] text-[#5E5975] text-xs font-bold px-4 py-2 rounded-full'">
+      {{ t }}
+    </button>
+  </div>
+
+  <!-- Mission List -->
+  <div class="space-y-3">
+    <div *ngFor="let m of visibleMissions" class="mission-card p-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 flex-1">
+        <div
+          class="w-11 h-11 rounded-xl flex items-center justify-center font-bold shrink-0"
+          [class]="m.completed ? 'bg-[#12A150] text-white' : 'bg-[#EDE7FA] text-[#3D1A8C]'">
+          {{ m.completed ? '✓' : '⚡' }}
+        </div>
+        <div class="flex-1">
+          <h3 class="text-sm font-extrabold text-[#17132B]">{{ m.title }}</h3>
+          <p class="text-xs text-[#8C87A0]">{{ m.subtitle }}</p>
+          <div class="flex items-center gap-2.5 mt-2">
+            <div class="flex-1 h-1.5 bg-[#ECE9F6] rounded-full overflow-hidden">
+              <div
+                class="h-full bg-gradient-to-r from-[#FFC21A] to-[#FF8A1F]"
+                [style.width.%]="(m.current / m.target) * 100">
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-[#8C87A0] tabular-nums">{{ m.current }}/{{ m.target }}</span>
+          </div>
+        </div>
+      </div>
+
+      <span class="bg-[#FFF7E0] text-[#D97706] text-xs font-extrabold px-3 py-1 rounded-full tabular-nums">
+        +{{ m.points }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Referral Banner -->
+  <div class="bg-gradient-to-r from-[#FF9E1B] to-[#FF8A1F] rounded-2xl p-5 flex items-center justify-between gap-4">
+    <div>
+      <h3 class="text-sm sm:text-base font-extrabold text-[#17132B]">Invite friends, earn 200 pts</h3>
+      <p class="text-xs text-[#17132B]/85 mt-0.5 font-mono font-bold">Code: RANI-HUNT26</p>
+    </div>
+    <button
+      type="button"
+      (click)="copied = true"
+      class="bg-[#3D1A8C] text-white text-xs font-bold px-5 py-2.5 rounded-xl">
+      {{ copied ? '✓ Copied' : 'Share' }}
+    </button>
+  </div>
+</section>

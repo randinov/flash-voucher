@@ -1,0 +1,124 @@
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 pb-24">
+  <div class="text-xs text-[#8C87A0] mb-2">
+    <button type="button" (click)="store.navigate('home')" class="hover:text-[#3D1A8C]">Home</button>
+    <span class="mx-1.5">/</span>
+    <span class="font-bold text-[#17132B]">Discover vouchers</span>
+  </div>
+
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-[#17132B]">Discover vouchers</h1>
+      <p class="text-xs text-[#8C87A0] mt-1 tabular-nums">
+        {{ store.filteredCampaigns().length }} vouchers match your filters
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center bg-white border border-[#E8E5F2] rounded-xl px-3.5 py-2.5 w-full sm:w-72">
+        <span class="text-xs text-[#8C87A0] mr-2">🔍</span>
+        <input
+          type="text"
+          [ngModel]="store.searchQuery()"
+          (ngModelChange)="store.searchQuery.set($event)"
+          placeholder="Search vouchers, merchants, dishes..."
+          class="text-xs font-medium text-[#17132B] outline-none w-full" />
+      </div>
+
+      <select
+        [ngModel]="store.sortBy()"
+        (ngModelChange)="store.sortBy.set($event)"
+        class="bg-white border border-[#E8E5F2] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#17132B] outline-none">
+        <option value="ending">Sort: Ending soon</option>
+        <option value="remaining">Sort: Lowest stock</option>
+        <option value="discount">Sort: Highest discount</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Active Filter Chips -->
+  <div class="flex flex-wrap items-center gap-2 mb-6">
+    <span *ngIf="store.selectedCategory() !== 'All'" class="filter-chip">
+      {{ store.selectedCategory() }}
+      <button type="button" (click)="store.selectedCategory.set('All')">×</button>
+    </span>
+    <span *ngFor="let mid of store.selectedMerchantIds()" class="filter-chip">
+      {{ store.getMerchant(mid)?.name }}
+      <button type="button" (click)="store.toggleMerchantFilter(mid)">×</button>
+    </span>
+    <span class="filter-chip">Within {{ store.radiusFilter() }}</span>
+    <span class="filter-chip">Live now</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Filters Sidebar -->
+    <aside class="lg:col-span-3 catalog-sidebar p-5 space-y-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-[#17132B]">Filters</h2>
+        <button type="button" (click)="store.resetFilters()" class="text-xs font-bold text-[#3D1A8C] hover:underline">
+          Reset
+        </button>
+      </div>
+
+      <div>
+        <h3 class="text-[11px] font-extrabold tracking-wider text-[#8C87A0] uppercase mb-3">Category</h3>
+        <div class="space-y-2.5">
+          <label *ngFor="let cat of categories" class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="flex items-center gap-2.5 font-semibold text-[#17132B]">
+              <input
+                type="radio"
+                name="catFilter"
+                [checked]="store.selectedCategory() === cat"
+                (change)="store.selectedCategory.set(cat)"
+                class="accent-[#3D1A8C]" />
+              {{ cat }}
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="border-t border-[#E8E5F2] pt-5">
+        <h3 class="text-[11px] font-extrabold tracking-wider text-[#8C87A0] uppercase mb-3">Merchant</h3>
+        <div class="space-y-2.5">
+          <label *ngFor="let m of store.merchants().slice(0, 5)" class="flex items-center justify-between text-xs cursor-pointer">
+            <span class="flex items-center gap-2.5 font-semibold text-[#17132B]">
+              <input
+                type="checkbox"
+                [checked]="store.selectedMerchantIds().includes(m.id)"
+                (change)="store.toggleMerchantFilter(m.id)"
+                class="accent-[#3D1A8C]" />
+              {{ m.name }}
+            </span>
+            <span class="text-[#8C87A0] tabular-nums">{{ m.activeOffers }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="border-t border-[#E8E5F2] pt-5">
+        <h3 class="text-[11px] font-extrabold tracking-wider text-[#8C87A0] uppercase mb-3">Location</h3>
+        <div class="bg-[#F5F4F9] rounded-xl px-3 py-2.5 text-xs font-bold text-[#17132B] mb-3">
+          📍 {{ store.selectedLocation() }}
+        </div>
+        <div class="space-y-2 text-xs font-semibold">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="radius" [checked]="store.radiusFilter() === '5km'" (change)="store.radiusFilter.set('5km')" class="accent-[#3D1A8C]" />
+            Within 5 km
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="radius" [checked]="store.radiusFilter() === '10km'" (change)="store.radiusFilter.set('10km')" class="accent-[#3D1A8C]" />
+            Within 10 km
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Results Grid -->
+    <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+      <app-voucher-card
+        *ngFor="let camp of store.filteredCampaigns()"
+        [campaign]="camp"
+        [merchant]="store.getMerchant(camp.merchantId)"
+        (selectCampaign)="store.openCampaignDetail($event)">
+      </app-voucher-card>
+    </div>
+  </div>
+</section>

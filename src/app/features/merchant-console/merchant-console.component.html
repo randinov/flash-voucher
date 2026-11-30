@@ -1,0 +1,258 @@
+<div class="merchant-shell grid grid-cols-1 lg:grid-cols-12">
+  <!-- Left Dark Purple Console Sidebar -->
+  <aside class="merchant-shell__sidebar lg:col-span-3 xl:col-span-2 p-5 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center gap-2.5 mb-6">
+        <span class="w-8 h-8 rounded-lg bg-[#3D1A8C] text-[#FFC21A] font-extrabold flex items-center justify-center">⚡</span>
+        <span class="font-extrabold text-base">Flash<span class="text-[#FF8A1F]">Voucher</span>Hunter</span>
+      </div>
+
+      <div class="bg-white/10 rounded-xl p-3.5 mb-5">
+        <span class="text-[10px] tracking-widest uppercase text-white/60 block">MERCHANT CONSOLE</span>
+        <strong class="text-sm font-extrabold block mt-0.5">Pizza Palazzo</strong>
+        <span class="text-xs text-white/75">Senayan City outlet</span>
+      </div>
+
+      <nav class="space-y-1.5">
+        <button
+          type="button"
+          (click)="store.navigate('merchant-redeem')"
+          class="merchant-shell__nav-btn"
+          [class.merchant-shell__nav-btn--active]="store.activeScreen() === 'merchant-redeem'">
+          ⛶ Redeem voucher
+        </button>
+        <button
+          type="button"
+          (click)="store.navigate('merchant-dashboard')"
+          class="merchant-shell__nav-btn"
+          [class.merchant-shell__nav-btn--active]="store.activeScreen() === 'merchant-dashboard'">
+          📊 Dashboard
+        </button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 pt-6 border-t border-white/10 mt-6">
+      <span class="w-9 h-9 rounded-full bg-[#FF8A1F] text-white text-xs font-extrabold flex items-center justify-center">DW</span>
+      <div>
+        <div class="text-xs font-bold">Dewi W.</div>
+        <div class="text-[11px] text-white/65">Cashier</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Merchant Workspace -->
+  <main class="lg:col-span-9 xl:col-span-10 p-5 sm:p-8 bg-[#F5F4F9]">
+    <!-- A5 Redeem Voucher Screen -->
+    <div *ngIf="store.activeScreen() === 'merchant-redeem'" class="max-w-5xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-[#17132B]">Redeem voucher</h1>
+          <p class="text-xs text-[#8C87A0] mt-0.5">Scan the customer's QR code or enter the voucher code manually</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 bg-[#E7F7EE] text-[#12A150] text-xs font-bold px-3.5 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-[#12A150]"></span> Terminal online
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- Step 1: Scan or Enter Code -->
+        <div class="md:col-span-5 bg-white rounded-[20px] border border-[#E8E5F2] p-5 space-y-4">
+          <h2 class="text-sm font-extrabold text-[#17132B]">1 · Scan or enter code</h2>
+
+          <div class="scanner-box">
+            <div class="scanner-box__reticle">
+              <div class="scanner-box__laser"></div>
+            </div>
+            <span class="text-[11px] text-white/70 mt-3">Point the camera at the voucher QR code</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              [(ngModel)]="codeInput"
+              placeholder="PZ-LR50-8F3K-2Q9X"
+              class="flex-1 bg-[#F8F7FC] border border-[#E8E5F2] rounded-xl px-3.5 py-2.5 font-mono text-xs font-bold uppercase outline-none focus:border-[#3D1A8C]" />
+            <button
+              type="button"
+              (click)="onValidate()"
+              class="bg-[#3D1A8C] hover:bg-[#2A0F66] text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+              Validate
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Validation Result & Confirmation -->
+        <div
+          class="md:col-span-7 bg-white rounded-[20px] border-2 p-5 space-y-4"
+          [class.border-[#12A150]]="validationState.valid"
+          [class.border-[#DC2626]]="!validationState.valid">
+          <div
+            class="rounded-xl p-3.5 flex items-center gap-3"
+            [class.bg-[#E7F7EE]]="validationState.valid"
+            [class.bg-[#FEECEC]]="!validationState.valid">
+            <span
+              class="w-7 h-7 rounded-full text-white text-xs font-extrabold flex items-center justify-center"
+              [class.bg-[#12A150]]="validationState.valid"
+              [class.bg-[#DC2626]]="!validationState.valid">
+              {{ validationState.valid ? '✓' : '!' }}
+            </span>
+            <div>
+              <div class="text-sm font-extrabold" [class.text-[#12A150]]="validationState.valid" [class.text-[#DC2626]]="!validationState.valid">
+                {{ validationState.valid ? 'Voucher is valid' : 'Voucher cannot be redeemed' }}
+              </div>
+              <div class="text-xs text-[#5E5975]">
+                {{ validationState.valid ? 'Verified 12:41:03 WIB · Not previously redeemed' : validationState.reason }}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 text-xs" *ngIf="validationState.campaign">
+            <div>
+              <span class="text-[#8C87A0] block">Campaign</span>
+              <strong class="text-sm font-extrabold text-[#17132B]">{{ validationState.campaign.title }}</strong>
+            </div>
+            <div>
+              <span class="text-[#8C87A0] block">Customer</span>
+              <strong class="text-sm font-extrabold text-[#17132B]">{{ validationState.voucher?.customerName }}</strong>
+            </div>
+            <div>
+              <span class="text-[#8C87A0] block">Discount</span>
+              <strong class="text-sm font-extrabold text-[#17132B]">{{ validationState.campaign.discountText }}</strong>
+            </div>
+            <div>
+              <span class="text-[#8C87A0] block">Min. transaction</span>
+              <strong class="text-sm font-extrabold text-[#17132B] tabular-nums">
+                IDR {{ validationState.campaign.minTransaction | number:'1.0-0' }}
+              </strong>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-[#8C87A0] block mb-1.5">Bill amount (before discount) · IDR</label>
+            <input
+              type="number"
+              [(ngModel)]="billAmount"
+              class="w-full border border-[#DDD4F7] rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-[#17132B] tabular-nums outline-none focus:border-[#3D1A8C]" />
+          </div>
+
+          <div *ngIf="posFeedback" class="text-xs font-bold px-3.5 py-2.5 rounded-xl bg-[#F5F4F9] text-[#17132B]">
+            {{ posFeedback }}
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              (click)="onConfirmRedemption()"
+              class="flex-1 bg-[#12A150] hover:bg-[#0E8A43] text-white text-xs font-extrabold py-3.5 rounded-xl transition">
+              ✓ Confirm redemption
+            </button>
+            <button
+              type="button"
+              (click)="posFeedback = ''"
+              class="px-5 py-3.5 border border-[#E8E5F2] rounded-xl text-xs font-bold text-[#5E5975]">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Redemption History Table -->
+      <div class="bg-white rounded-[20px] border border-[#E8E5F2] p-5 overflow-x-auto">
+        <h2 class="text-sm font-extrabold text-[#17132B] mb-4">Redemption history · Today</h2>
+        <table class="w-full text-left text-xs tabular-nums">
+          <thead>
+            <tr class="text-[#8C87A0] border-b border-[#E8E5F2]">
+              <th class="pb-3 font-bold">TIME</th>
+              <th class="pb-3 font-bold">VOUCHER</th>
+              <th class="pb-3 font-bold">CUSTOMER</th>
+              <th class="pb-3 font-bold">BILL AMOUNT</th>
+              <th class="pb-3 font-bold">RESULT</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F1EFF8]">
+            <tr *ngFor="let row of store.redemptionLogs()">
+              <td class="py-3 font-semibold text-[#5E5975]">{{ row.time }}</td>
+              <td class="py-3 font-mono font-bold text-[#17132B]">{{ row.voucherCode }}</td>
+              <td class="py-3 font-semibold text-[#17132B]">{{ row.customerName }}</td>
+              <td class="py-3 font-semibold text-[#17132B]">
+                {{ row.billAmount ? ('IDR ' + (row.billAmount | number:'1.0-0')) : '—' }}
+              </td>
+              <td class="py-3">
+                <span
+                  class="text-[10px] font-extrabold px-2.5 py-1 rounded-full"
+                  [ngClass]="{
+                    'bg-[#EDE7FA] text-[#3D1A8C]': row.result === 'REDEEMED',
+                    'bg-[#FEECEC] text-[#DC2626]': row.result !== 'REDEEMED'
+                  }">
+                  {{ row.result }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- A6 Campaign Performance Dashboard -->
+    <div *ngIf="store.activeScreen() === 'merchant-dashboard'" class="max-w-5xl mx-auto space-y-6">
+      <div>
+        <h1 class="text-2xl font-extrabold text-[#17132B]">Campaign performance</h1>
+        <p class="text-xs text-[#8C87A0] mt-0.5">Lunch Rush – Pizza 50% · Senayan City · Today, 12:00–12:15 WIB</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
+          <span class="text-xs text-[#8C87A0]">Allocated vouchers</span>
+          <div class="text-2xl font-extrabold text-[#17132B] mt-1">100</div>
+          <span class="text-xs font-semibold text-[#5E5975]">Sold out in 4m 12s</span>
+        </div>
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
+          <span class="text-xs text-[#8C87A0]">Total claimed</span>
+          <div class="text-2xl font-extrabold text-[#17132B] mt-1">100</div>
+          <span class="text-xs font-bold text-[#12A150]">100% of allocation</span>
+        </div>
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
+          <span class="text-xs text-[#8C87A0]">Total redeemed</span>
+          <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ store.redeemedCountTotal() }}</div>
+          <span class="text-xs font-bold text-[#12A150]">+9 in last hour</span>
+        </div>
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
+          <span class="text-xs text-[#8C87A0]">Redemption conversion</span>
+          <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ store.redeemedCountTotal() }}%</div>
+          <span class="text-xs font-bold text-[#12A150]">vs. 58% merchant average</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[20px] border border-[#E8E5F2] p-6">
+        <h2 class="text-sm font-extrabold text-[#17132B] mb-4">Claim-to-redemption funnel</h2>
+        <div class="space-y-4 text-xs tabular-nums">
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Voucher page views</span>
+              <span>4,820</span>
+            </div>
+            <div class="h-3.5 bg-[#EDE7FA] rounded-lg"></div>
+          </div>
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Vouchers claimed</span>
+              <span>100</span>
+            </div>
+            <div class="h-3.5 bg-[#F5F4F9] rounded-lg overflow-hidden">
+              <div class="h-full bg-[#3D1A8C] w-1/3 rounded-lg"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between font-bold mb-1">
+              <span>Vouchers redeemed</span>
+              <span>{{ store.redeemedCountTotal() }}</span>
+            </div>
+            <div class="h-3.5 bg-[#F5F4F9] rounded-lg overflow-hidden">
+              <div class="h-full bg-[#2A0F66] w-1/5 rounded-lg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

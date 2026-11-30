@@ -1,0 +1,18 @@
+.catalog-sidebar {
+  background: var(--fvh-surface-white);
+  border: 1px solid var(--fvh-border-hairline);
+  border-radius: var(--fvh-radius-panel);
+  box-shadow: var(--fvh-shadow-card);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--fvh-purple-soft);
+  color: var(--fvh-purple-deep);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: var(--fvh-radius-pill);
+}

@@ -1,0 +1,139 @@
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 pb-24">
+  <div class="mb-5">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#17132B]">My Vouchers</h1>
+    <p class="text-xs text-[#8C87A0] mt-1">Track the status of every voucher you've claimed</p>
+  </div>
+
+  <!-- Segmented Status Tabs -->
+  <div class="inline-flex items-center gap-2 bg-white p-1.5 rounded-full border border-[#E8E5F2] mb-6 tabular-nums">
+    <button
+      type="button"
+      (click)="activeTab = 'ACTIVE'"
+      [class]="activeTab === 'ACTIVE' ? 'bg-[#3D1A8C] text-white text-xs font-bold px-4 py-2 rounded-full' : 'text-[#5E5975] text-xs font-bold px-4 py-2 rounded-full'">
+      Active {{ countByStatus('ACTIVE') }}
+    </button>
+    <button
+      type="button"
+      (click)="activeTab = 'REDEEMED'"
+      [class]="activeTab === 'REDEEMED' ? 'bg-[#3D1A8C] text-white text-xs font-bold px-4 py-2 rounded-full' : 'text-[#5E5975] text-xs font-bold px-4 py-2 rounded-full'">
+      Redeemed {{ countByStatus('REDEEMED') }}
+    </button>
+    <button
+      type="button"
+      (click)="activeTab = 'EXPIRED'"
+      [class]="activeTab === 'EXPIRED' ? 'bg-[#3D1A8C] text-white text-xs font-bold px-4 py-2 rounded-full' : 'text-[#5E5975] text-xs font-bold px-4 py-2 rounded-full'">
+      Expired {{ countByStatus('EXPIRED') }}
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Voucher Ticket List -->
+    <div class="lg:col-span-7 space-y-3.5">
+      <div
+        *ngFor="let item of filteredVouchers"
+        (click)="store.selectedVoucherCode.set(item.code)"
+        class="wallet-item p-4 flex items-center justify-between gap-4 cursor-pointer"
+        [class.wallet-item--selected]="store.selectedVoucher().code === item.code">
+        <div class="flex items-center gap-3.5">
+          <div
+            class="w-16 h-14 rounded-xl flex items-center justify-center shrink-0"
+            [style.background]="store.getCampaign(item.campaignId)?.bannerBg">
+            <app-campaign-artwork
+              *ngIf="store.getCampaign(item.campaignId) as c"
+              [type]="c.artwork">
+            </app-campaign-artwork>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 text-xs text-[#5E5975]">
+              <span
+                class="w-4 h-4 rounded text-[9px] font-extrabold text-white inline-flex items-center justify-center"
+                [style.background-color]="getMerchant(item.campaignId)?.badgeColor">
+                {{ getMerchant(item.campaignId)?.code }}
+              </span>
+              <span>{{ getMerchant(item.campaignId)?.name }}</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#17132B] mt-0.5">
+              {{ store.getCampaign(item.campaignId)?.title }}
+            </h3>
+            <p class="text-xs text-[#8C87A0] mt-0.5">
+              {{ item.status === 'ACTIVE' ? 'Expires ' + item.expiresAt : (item.redeemedAt || item.expiresAt) }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end gap-2">
+          <span
+            class="text-[10px] font-extrabold px-2.5 py-1 rounded-full"
+            [ngClass]="{
+              'bg-[#E7F7EE] text-[#12A150]': item.status === 'ACTIVE',
+              'bg-[#EDE7FA] text-[#3D1A8C]': item.status === 'REDEEMED',
+              'bg-[#F1F0F5] text-[#8C87A0]': item.status === 'EXPIRED'
+            }">
+            {{ item.status }}
+          </span>
+          <button
+            *ngIf="item.status === 'ACTIVE'"
+            type="button"
+            (click)="store.openVoucherQr(item.code); $event.stopPropagation()"
+            class="bg-[#3D1A8C] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
+            ⛶ Show QR
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selected QR Ticket Card -->
+    <aside class="lg:col-span-5" *ngIf="store.selectedVoucher() as current">
+      <div class="qr-ticket">
+        <div class="qr-ticket__header p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-white/85">
+              {{ getMerchant(current.campaignId)?.name }}
+            </span>
+            <span class="bg-white/15 text-[#7CF2B0] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+              {{ current.status }}
+            </span>
+          </div>
+          <h2 class="text-lg font-extrabold">{{ store.getCampaign(current.campaignId)?.title }}</h2>
+        </div>
+
+        <div class="p-6 text-center">
+          <app-qr-matrix [code]="current.code" [size]="185"></app-qr-matrix>
+
+          <div class="font-mono text-base font-extrabold tracking-wider text-[#17132B] mt-4">
+            {{ current.code }}
+          </div>
+          <p class="text-xs text-[#8C87A0] mt-1">Show this QR code to the cashier before payment</p>
+
+          <div class="bg-[#F8F7FC] rounded-2xl p-4 mt-5 space-y-2 text-xs tabular-nums text-left">
+            <div class="flex justify-between">
+              <span class="text-[#8C87A0]">Expires</span>
+              <strong class="font-bold text-[#D96B00]">{{ current.expiresAt }}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#8C87A0]">Discount</span>
+              <strong class="font-bold text-[#17132B]">{{ store.getCampaign(current.campaignId)?.discountText }}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#8C87A0]">Min. transaction</span>
+              <strong class="font-bold text-[#17132B]">
+                IDR {{ store.getCampaign(current.campaignId)?.minTransaction | number:'1.0-0' }}
+              </strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#8C87A0]">Claimed</span>
+              <strong class="font-bold text-[#17132B]">{{ current.claimedAt }}</strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="simulateAtCounter(current.code)"
+            class="w-full mt-4 bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B] text-xs font-extrabold py-3 rounded-xl transition">
+            Simulate POS Scan at Cashier →
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

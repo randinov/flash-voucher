@@ -1,0 +1,79 @@
+.home-hero {
+  background: radial-gradient(circle at 80% 30%, #4E24B3 0%, var(--fvh-purple-deep) 55%, var(--fvh-purple-night) 100%);
+  color: #ffffff;
+
+  &__live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--fvh-yellow);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 6px 14px;
+    border-radius: var(--fvh-radius-pill);
+  }
+
+  &__featured-card {
+    background: var(--fvh-surface-white);
+    color: var(--fvh-ink-primary);
+    border-radius: var(--fvh-radius-panel);
+    box-shadow: var(--fvh-shadow-elevated);
+    transform: rotate(-1.5deg);
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: rotate(0deg);
+    }
+  }
+}
+
+.category-chip {
+  padding: 9px 18px;
+  border-radius: var(--fvh-radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--fvh-surface-white);
+  color: var(--fvh-ink-secondary);
+  border: 1px solid var(--fvh-border-hairline);
+  white-space: nowrap;
+  transition: all 0.15s ease;
+
+  &--active {
+    background: var(--fvh-purple-deep);
+    color: #ffffff;
+    border-color: var(--fvh-purple-deep);
+  }
+}
+
+.merchant-tile {
+  background: var(--fvh-surface-white);
+  border: 1px solid var(--fvh-border-hairline);
+  border-radius: var(--fvh-radius-card);
+  box-shadow: var(--fvh-shadow-card);
+  transition: transform 0.18s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &__avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+  }
+}
+
+.alerts-banner {
+  background: linear-gradient(90deg, #FF9E1B 0%, var(--fvh-orange) 100%);
+  border-radius: var(--fvh-radius-panel);
+}
