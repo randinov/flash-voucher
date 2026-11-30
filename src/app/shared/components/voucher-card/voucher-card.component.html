@@ -41,5 +41,12 @@
         {{ campaign.timeLabel }}
       </span>
     </div>
+
+    <button
+      type="button"
+      (click)="selectCampaign.emit(campaign.id); $event.stopPropagation()"
+      class="md:hidden w-full mt-3 bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B] text-xs font-extrabold py-2.5 rounded-full transition">
+      Claim voucher
+    </button>
   </div>
 </article>

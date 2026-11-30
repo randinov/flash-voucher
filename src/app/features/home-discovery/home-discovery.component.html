@@ -1,5 +1,170 @@
-<!-- A1 Hero Banner -->
-<section class="home-hero py-10 md:py-14 px-4 sm:px-6">
+<!-- B1 Mobile Home -->
+<section class="md:hidden px-4 pb-24 space-y-4">
+  <!-- Top Bar -->
+  <div class="flex items-center justify-between pt-3">
+    <div>
+      <p class="text-[10px] text-[#8C87A0] font-semibold">Deliver savings to</p>
+      <button
+        type="button"
+        (click)="cycleLocation()"
+        class="flex items-center gap-1 text-xs font-extrabold text-[#17132B] mt-0.5">
+        <span class="text-[#3D1A8C]">📍</span>
+        <span>{{ store.selectedLocation() }}</span>
+        <span class="text-[#8C87A0]">▾</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        (click)="showToast('Live Alert', 'Lunch Rush – Pizza 50% is LIVE!', 'orange')"
+        class="mobile-top-btn relative"
+        title="Flash drop alerts">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+        <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#FF8A1F]"></span>
+      </button>
+      <button
+        type="button"
+        (click)="store.navigate('wallet')"
+        class="w-8 h-8 rounded-full bg-[#FFC21A] text-[#2A0F66] font-extrabold text-[11px] flex items-center justify-center">
+        RW
+      </button>
+    </div>
+  </div>
+
+  <!-- Search Bar with Filter Sliders Icon on Right -->
+  <div class="mobile-search">
+    <div class="flex items-center gap-2 flex-1 min-w-0">
+      <svg class="w-4 h-4 text-[#8C87A0] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="text"
+        [ngModel]="store.searchQuery()"
+        (ngModelChange)="onMobileSearch($event)"
+        (keyup.enter)="onSearchSubmit()"
+        placeholder="Search vouchers or merchants"
+        class="w-full text-xs text-[#17132B] font-medium outline-none bg-transparent" />
+    </div>
+    <button type="button" (click)="store.navigate('discover')" class="text-[#3D1A8C] pl-2 shrink-0" title="Filter Deals">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Category Pills Row -->
+  <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+    <button
+      *ngFor="let cat of categories"
+      type="button"
+      (click)="store.selectedCategory.set(cat)"
+      class="mobile-cat-pill"
+      [ngClass]="store.selectedCategory() === cat ? 'mobile-cat-pill--active' : ''">
+      {{ cat }}
+    </button>
+  </div>
+
+  <!-- Featured Purple Banner Card -->
+  <div
+    *ngIf="store.featuredCampaign() as featured"
+    (click)="store.openCampaignDetail(featured.id)"
+    class="mobile-hero-banner cursor-pointer"
+    role="button"
+    tabindex="0">
+    <div class="relative z-10 max-w-[195px]">
+      <span class="inline-flex items-center gap-1 bg-white/15 text-[#FFC21A] text-[9px] font-extrabold px-2 py-0.5 rounded-full">
+        ⚡ LIVE · {{ featuredBadgePeriod() }}
+      </span>
+      <h2 class="text-lg font-extrabold leading-tight mt-2">
+        {{ featuredTitleParts()[0] }}<br />
+        <span class="text-[#FFC21A]">{{ featuredTitleParts()[1] }}</span>
+      </h2>
+      <button
+        type="button"
+        (click)="claimFeaturedNow(); $event.stopPropagation()"
+        class="mt-3 bg-[#FFC21A] text-[#2A0F66] text-[11px] font-extrabold px-3.5 py-1.5 rounded-full tabular-nums">
+        Claim now · {{ featured.remaining }} left
+      </button>
+    </div>
+    <div class="w-40 h-40 absolute -right-6 -bottom-4 pointer-events-none">
+      <app-campaign-artwork [type]="featured.artwork"></app-campaign-artwork>
+    </div>
+  </div>
+
+  <!-- Flash deals + See all -->
+  <div>
+    <div class="flex items-center justify-between mb-2.5">
+      <h3 class="text-sm font-extrabold text-[#17132B]">Flash deals</h3>
+      <button type="button" (click)="store.navigate('discover')" class="text-[11px] font-extrabold text-[#3D1A8C]">See all</button>
+    </div>
+
+    <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+      <div
+        *ngFor="let camp of mobileFlashDeals"
+        (click)="store.openCampaignDetail(camp.id)"
+        class="mobile-flash-card cursor-pointer"
+        role="button"
+        tabindex="0">
+        <div class="relative h-24 flex items-center justify-center" [style.background]="camp.bannerBg">
+          <span class="absolute top-2 left-2 bg-[#FFC21A] text-[#2A0F66] text-[9px] font-extrabold px-2 py-0.5 rounded-md">{{ camp.badgeLabel }}</span>
+          <div class="w-28 h-24 translate-y-1">
+            <app-campaign-artwork [type]="camp.artwork"></app-campaign-artwork>
+          </div>
+        </div>
+        <div class="p-3">
+          <div class="flex items-center gap-1.5">
+            <span
+              class="w-4 h-4 rounded-full text-white text-[8px] font-extrabold flex items-center justify-center shrink-0"
+              [style.background-color]="store.getMerchant(camp.merchantId)?.badgeColor">
+              {{ store.getMerchant(camp.merchantId)?.code }}
+            </span>
+            <span class="text-[10px] text-[#8C87A0] font-semibold truncate">{{ store.getMerchant(camp.merchantId)?.name }}</span>
+          </div>
+          <p class="text-xs font-extrabold text-[#17132B] leading-snug mt-1 line-clamp-2 h-8">{{ camp.title }}</p>
+          <div class="w-full h-1.5 bg-[#F5F4F9] rounded-full overflow-hidden mt-2">
+            <div class="h-full bg-[#FFC21A] rounded-full" [style.width.%]="remainingPct(camp)"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] mt-1.5 tabular-nums">
+            <span class="text-[#8C87A0]"><strong class="text-[#17132B]">{{ camp.remaining }}</strong> left</span>
+            <span class="text-[#FF8A1F] font-extrabold">🕒 {{ shortTime(camp) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular merchants + See all -->
+  <div>
+    <div class="flex items-center justify-between mb-2.5">
+      <h3 class="text-sm font-extrabold text-[#17132B]">Popular merchants</h3>
+      <button type="button" (click)="store.navigate('discover')" class="text-[11px] font-extrabold text-[#3D1A8C]">See all</button>
+    </div>
+
+    <div class="grid grid-cols-5 gap-2 text-center">
+      <button
+        *ngFor="let m of store.merchants().slice(0, 5)"
+        type="button"
+        (click)="filterByMerchant(m.id)"
+        class="flex flex-col items-center">
+        <span
+          class="w-12 h-12 rounded-full text-white font-extrabold text-xs flex items-center justify-center"
+          [style.background-color]="m.badgeColor">
+          {{ m.code }}
+        </span>
+        <span class="text-[10px] font-bold text-[#5E5975] leading-tight mt-1.5">{{ m.name }}</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Mobile toast -->
+<div *ngIf="toast() as t" class="fixed inset-x-4 bottom-24 z-50 pointer-events-none">
+  <div class="bg-white border border-[#E8E5F2] rounded-2xl p-4 shadow-2xl mobile-toast" [ngClass]="'mobile-toast--' + t.tone">
+    <p class="text-xs font-extrabold text-[#17132B]">{{ t.title }}</p>
+    <p class="text-[11px] text-[#8C87A0] mt-0.5">{{ t.message }}</p>
+  </div>
+</div>
+
+<!-- A1 Hero Banner (desktop) -->
+<section class="home-hero hidden md:block py-10 md:py-14 px-4 sm:px-6">
   <div class="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
     <div class="lg:col-span-7">
       <span class="home-hero__live-badge mb-5">⚡ 3 FLASH DROPS LIVE TODAY</span>
@@ -12,17 +177,18 @@
       </p>
 
       <!-- Search Pill -->
-      <div class="bg-white rounded-2xl sm:rounded-full p-2 mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl shadow-lg">
+      <div class="bg-white rounded-full p-2 mt-7 flex items-center gap-2 max-w-2xl shadow-lg">
         <div class="flex items-center flex-1 px-3 py-1.5">
           <span class="text-[#3D1A8C] mr-2.5">🔍</span>
           <input
             type="text"
             [ngModel]="store.searchQuery()"
             (ngModelChange)="store.searchQuery.set($event)"
+            (keyup.enter)="onSearchSubmit()"
             placeholder="Search pizza, coffee..."
             class="w-full text-sm text-[#17132B] font-medium outline-none" />
         </div>
-        <div class="hidden sm:block w-px h-6 bg-[#E8E5F2]"></div>
+        <div class="w-px h-6 bg-[#E8E5F2]"></div>
         <div class="flex items-center px-3 py-1.5 text-sm font-semibold text-[#17132B]">
           <span class="text-[#3D1A8C] mr-1.5">📍</span>
           <span>{{ store.selectedLocation() }}</span>
@@ -30,7 +196,7 @@
         <button
           type="button"
           (click)="store.navigate('discover')"
-          class="bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B] font-bold text-sm px-6 py-3 rounded-xl sm:rounded-full transition">
+          class="bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B] font-bold text-sm px-6 py-3 rounded-full transition">
           Find vouchers
         </button>
       </div>
@@ -44,7 +210,7 @@
     </div>
 
     <!-- Tilted Featured Campaign Card -->
-    <div class="lg:col-span-5" *ngIf="store.featuredCampaign() as featured">
+    <div class="hidden lg:block lg:col-span-5" *ngIf="store.featuredCampaign() as featured">
       <div class="home-hero__featured-card p-4 max-w-md mx-auto">
         <div class="relative h-44 rounded-2xl flex items-center justify-center overflow-hidden" [style.background]="featured.bannerBg">
           <span class="absolute top-3 left-3 bg-[#FFC21A] text-[#17132B] text-xs font-extrabold px-3 py-1 rounded-full">
@@ -92,8 +258,8 @@
   </div>
 </section>
 
-<!-- Main Discovery Content -->
-<main class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 pb-24 space-y-10">
+<!-- Main Discovery Content (desktop) -->
+<main class="hidden md:block max-w-[1280px] mx-auto px-4 sm:px-6 py-6 md:py-8 pb-24 space-y-6 md:space-y-10">
   <!-- Category Pills -->
   <div class="flex items-center justify-between gap-4">
     <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
@@ -118,7 +284,7 @@
   <section>
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2.5">
-        <h2 class="text-xl font-extrabold text-[#17132B]">Flash deals ending soon</h2>
+        <h2 class="text-lg md:text-xl font-extrabold text-[#17132B]">Flash deals ending soon</h2>
         <span class="bg-[#FFF1E6] text-[#D96B00] text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">🔥 HOT</span>
       </div>
       <button type="button" (click)="store.navigate('discover')" class="text-xs font-bold text-[#3D1A8C] hover:underline">
@@ -140,7 +306,7 @@
   <section>
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h2 class="text-xl font-extrabold text-[#17132B]">Popular merchants</h2>
+        <h2 class="text-lg md:text-xl font-extrabold text-[#17132B]">Popular merchants</h2>
         <p class="text-xs text-[#8C87A0] mt-0.5">Trusted by 12,000+ hunters this month</p>
       </div>
       <button type="button" (click)="store.navigate('discover')" class="text-xs font-bold text-[#3D1A8C] hover:underline">
@@ -153,7 +319,7 @@
         *ngFor="let m of store.merchants().slice(0, 6)"
         type="button"
         (click)="filterByMerchant(m.id)"
-        class="merchant-tile p-5 text-center">
+        class="merchant-tile p-4 md:p-5 text-center">
         <div class="merchant-tile__avatar" [style.background-color]="m.badgeColor">
           {{ m.code }}
         </div>
@@ -169,7 +335,7 @@
   <!-- Recommended Vouchers -->
   <section>
     <div class="mb-4">
-      <h2 class="text-xl font-extrabold text-[#17132B]">Recommended vouchers for you</h2>
+      <h2 class="text-lg md:text-xl font-extrabold text-[#17132B]">Recommended vouchers for you</h2>
       <p class="text-xs text-[#8C87A0] mt-0.5">Based on your recent claims and favorite merchants</p>
     </div>
 

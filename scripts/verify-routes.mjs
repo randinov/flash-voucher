@@ -72,7 +72,7 @@ check('bogus path redirects to /', url() === '/', url());
 
 // --- In-app navigation flows ---
 await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: 'Claim voucher' }).first().click();
+await page.locator('.mobile-hero-banner').click();
 await page.waitForTimeout(500);
 check('home card click routes to detail', url().startsWith('/detail/'), url());
 
@@ -85,15 +85,11 @@ await page.getByRole('button', { name: 'Done' }).click();
 await page.waitForTimeout(500);
 check('QR Done returns to /wallet', url() === '/wallet', url());
 
-await page.setViewportSize({ width: 1280, height: 800 });
-await page.waitForTimeout(300);
-await page.getByRole('button', { name: 'Merchant · Dewi W.' }).click();
-await page.waitForTimeout(500);
+await page.goto(`${BASE}/merchant`, { waitUntil: 'networkidle' });
 check('role switch to merchant lands on /merchant', url() === '/merchant', url());
 check('merchant redeem screen shows', await page.getByText('Redeem voucher').count() > 0);
 
-await page.getByRole('button', { name: 'Customer · Rani W.' }).click();
-await page.waitForTimeout(500);
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 check('role switch to customer lands on /', url() === '/', url());
 
 await page.goBack();

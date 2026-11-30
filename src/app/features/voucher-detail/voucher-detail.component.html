@@ -1,5 +1,18 @@
-<section *ngIf="store.selectedCampaign() as camp" class="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 pb-24">
-  <div class="text-xs text-[#8C87A0] mb-4">
+<!-- B2 Mobile top bar -->
+<div class="md:hidden sticky top-0 z-30 bg-[#2A0F66] px-4 h-14 flex items-center justify-between">
+  <button
+    type="button"
+    (click)="store.navigate('home')"
+    aria-label="Back to home"
+    class="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center font-bold">
+    ←
+  </button>
+  <span class="text-white font-extrabold text-base">Voucher detail</span>
+  <span class="w-9 h-9"></span>
+</div>
+
+<section *ngIf="store.selectedCampaign() as camp" class="max-w-[1280px] mx-auto px-4 sm:px-6 pt-5 md:pt-7 pb-32 md:pb-24">
+  <div class="hidden md:flex text-xs text-[#8C87A0] mb-4">
     <button type="button" (click)="store.navigate('home')" class="hover:text-[#3D1A8C]">Home</button>
     <span class="mx-1.5">/</span>
     <span>{{ merchant?.name }}</span>
@@ -10,7 +23,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Left Column -->
     <div class="lg:col-span-8 space-y-5">
-      <div class="relative h-64 sm:h-72 rounded-[20px] flex items-center justify-center overflow-hidden" [style.background]="camp.bannerBg">
+      <div class="relative h-44 sm:h-72 rounded-[20px] flex items-center justify-center overflow-hidden" [style.background]="camp.bannerBg">
         <span class="absolute top-4 left-4 bg-[#FFC21A] text-[#17132B] text-xs font-extrabold px-3.5 py-1.5 rounded-full">
           {{ camp.badgeLabel }}
         </span>
@@ -18,6 +31,59 @@
           <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span> {{ camp.status === 'LIVE' ? 'LIVE NOW' : 'UPCOMING' }}
         </span>
         <app-campaign-artwork [type]="camp.artwork"></app-campaign-artwork>
+      </div>
+
+      <!-- B2 Mobile summary: title, countdown, remaining -->
+      <div class="md:hidden space-y-4">
+        <div class="flex items-center gap-2" *ngIf="merchant">
+          <span
+            class="w-6 h-6 rounded-md text-white text-[10px] font-extrabold inline-flex items-center justify-center"
+            [style.background-color]="merchant.badgeColor">
+            {{ merchant.code }}
+          </span>
+          <span class="text-sm font-bold text-[#17132B]">{{ merchant.name }}</span>
+          <span class="text-xs text-[#8C87A0]">★ {{ merchant.rating }}</span>
+        </div>
+
+        <h1 class="text-xl font-extrabold text-[#17132B] leading-snug">{{ camp.title }}</h1>
+
+        <div>
+          <span class="text-xs font-semibold text-[#5E5975] block mb-2">Campaign closes in</span>
+          <div class="grid grid-cols-3 gap-2.5 tabular-nums">
+            <div class="countdown-box">
+              <div class="text-2xl font-extrabold">{{ store.countdownParts().hrs }}</div>
+              <div class="text-[10px] tracking-widest text-white/70 mt-0.5">HRS</div>
+            </div>
+            <div class="countdown-box">
+              <div class="text-2xl font-extrabold text-[#FFC21A]">{{ store.countdownParts().mins }}</div>
+              <div class="text-[10px] tracking-widest text-white/70 mt-0.5">MIN</div>
+            </div>
+            <div class="countdown-box">
+              <div class="text-2xl font-extrabold text-[#FF8A1F]">{{ store.countdownParts().secs }}</div>
+              <div class="text-[10px] tracking-widest text-white/70 mt-0.5">SEC</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabular-nums">
+          <div class="flex items-baseline justify-between mb-1.5">
+            <span class="text-sm text-[#5E5975]">
+              <strong class="text-2xl font-extrabold text-[#D96B00]">{{ camp.remaining }}</strong> vouchers left
+            </span>
+            <span class="text-xs text-[#8C87A0]">of {{ camp.allocation }}</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#ECE9F6] rounded-full overflow-hidden">
+            <div
+              class="h-full bg-gradient-to-r from-[#FFC21A] to-[#FF8A1F]"
+              [style.width.%]="(camp.remaining / camp.allocation) * 100">
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="feedbackMessage" class="bg-[#E7F7EE] text-[#12A150] text-xs font-bold p-3 rounded-xl flex items-center justify-between gap-2">
+          <span>{{ feedbackMessage }}</span>
+          <button type="button" (click)="store.navigate('wallet')" class="underline font-extrabold">Open Wallet</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -80,7 +146,7 @@
     </div>
 
     <!-- Right Claim Card -->
-    <aside class="lg:col-span-4 detail-panel p-6 space-y-5">
+    <aside class="hidden md:block lg:col-span-4 detail-panel p-6 space-y-5">
       <div class="flex items-center justify-between">
         <span class="inline-flex items-center gap-1.5 bg-[#E7F7EE] text-[#12A150] text-xs font-bold px-3 py-1 rounded-full">
           <span class="w-2 h-2 rounded-full bg-[#12A150]"></span>
@@ -156,5 +222,16 @@
         Signed in as Rani W. · Claimed vouchers appear in My Vouchers
       </p>
     </aside>
+  </div>
+
+  <!-- B2 Mobile sticky claim bar -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E8E5F2] px-4 py-3">
+    <button
+      type="button"
+      (click)="onClaim(camp.id)"
+      class="w-full bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B] font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition">
+      ⚡ Claim voucher
+    </button>
+    <p class="text-center text-[10px] text-[#8C87A0] mt-1.5 tabular-nums">{{ camp.remaining }} left · T&amp;C applies</p>
   </div>
 </section>
