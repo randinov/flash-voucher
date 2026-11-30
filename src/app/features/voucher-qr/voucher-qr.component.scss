@@ -1,4 +1,8 @@
 .qr-fullscreen-view {
-  min-height: calc(100vh - 64px);
+  min-height: 100vh;
   background: var(--fvh-purple-deep);
+
+  @media (min-width: 768px) {
+    min-height: calc(100vh - 64px);
+  }
 }
