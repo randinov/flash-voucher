@@ -1,4 +1,5 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   SEED_CAMPAIGNS,
   SEED_MERCHANTS,
@@ -18,6 +19,8 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class VoucherStoreService {
+  private readonly router = inject(Router);
+
   readonly role = signal<UserRole>('customer');
   readonly activeScreen = signal<ActiveScreen>('home');
   readonly selectedLocation = signal<string>('Jakarta Selatan');
@@ -121,13 +124,33 @@ export class VoucherStoreService {
   }
 
   setRole(role: UserRole): void {
-    this.role.set(role);
-    this.activeScreen.set(role === 'customer' ? 'home' : 'merchant-redeem');
+    this.router.navigateByUrl(role === 'merchant' ? '/merchant' : '/');
   }
 
   navigate(screen: ActiveScreen): void {
-    this.activeScreen.set(screen);
+    this.router.navigateByUrl(this.screenPath(screen));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private screenPath(screen: ActiveScreen): string {
+    switch (screen) {
+      case 'discover':
+        return '/discover';
+      case 'detail':
+        return `/detail/${this.selectedCampaignId()}`;
+      case 'wallet':
+        return '/wallet';
+      case 'qr':
+        return `/voucher/${this.selectedVoucherCode()}`;
+      case 'missions':
+        return '/missions';
+      case 'merchant-redeem':
+        return '/merchant';
+      case 'merchant-dashboard':
+        return '/merchant/dashboard';
+      default:
+        return '/';
+    }
   }
 
   openCampaignDetail(campaignId: string): void {
