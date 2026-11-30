@@ -28,6 +28,22 @@ export class VoucherDetailComponent implements OnInit {
     return this.store.getMerchant(this.store.selectedCampaign().merchantId);
   }
 
+  get alreadyClaimed(): boolean {
+    const campaignId = this.store.selectedCampaign().id;
+    return this.store.vouchers().some(
+      (v) => v.campaignId === campaignId && v.status === 'ACTIVE'
+    );
+  }
+
+  shareCampaign(): void {
+    const url = window.location.href;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).catch(() => undefined);
+    }
+    this.feedbackMessage = 'Link copied to clipboard';
+    setTimeout(() => (this.feedbackMessage = ''), 2500);
+  }
+
   onClaim(campaignId: string): void {
     const res = this.store.claimVoucher(campaignId);
     this.feedbackMessage = res.message;
