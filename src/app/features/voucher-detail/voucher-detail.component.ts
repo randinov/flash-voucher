@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { CampaignArtworkComponent } from '../../shared/components/campaign-artwork/campaign-artwork.component';
 
@@ -10,10 +11,18 @@ import { CampaignArtworkComponent } from '../../shared/components/campaign-artwo
   templateUrl: './voucher-detail.component.html',
   styleUrls: ['./voucher-detail.component.scss'],
 })
-export class VoucherDetailComponent {
+export class VoucherDetailComponent implements OnInit {
   readonly store = inject(VoucherStoreService);
+  private readonly route = inject(ActivatedRoute);
   favorited = false;
   feedbackMessage = '';
+
+  ngOnInit(): void {
+    const campaignId = this.route.snapshot.paramMap.get('campaignId');
+    if (campaignId) {
+      this.store.selectedCampaignId.set(campaignId);
+    }
+  }
 
   get merchant() {
     return this.store.getMerchant(this.store.selectedCampaign().merchantId);
