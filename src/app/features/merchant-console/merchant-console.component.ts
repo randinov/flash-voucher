@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VoucherStoreService } from '../../services/voucher-store.service';
@@ -15,6 +15,8 @@ export class MerchantConsoleComponent implements OnInit {
   codeInput = 'PZ-LR50-8F3K-2Q9X';
   billAmount = 128000;
   posFeedback = '';
+  showManual = false;
+  showHistory = false;
   validationState = this.store.validateVoucherCode('PZ-LR50-8F3K-2Q9X');
 
   ngOnInit(): void {

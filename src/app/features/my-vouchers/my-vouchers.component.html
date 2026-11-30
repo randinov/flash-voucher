@@ -1,4 +1,99 @@
-<section class="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 pb-24">
+<!-- B3 Mobile My Vouchers -->
+<section class="md:hidden px-4 pb-24 space-y-4">
+  <div class="pt-1">
+    <h1 class="text-xl font-extrabold text-[#17132B]">My Vouchers</h1>
+    <p class="text-[11px] text-[#8C87A0] mt-0.5">Show your QR at the cashier to redeem</p>
+  </div>
+
+  <!-- Segmented Pill Control -->
+  <div class="bg-white p-1 rounded-2xl border border-[#E8E5F2] grid grid-cols-3 text-center">
+    <button
+      type="button"
+      (click)="activeTab = 'ACTIVE'"
+      class="py-2 rounded-xl text-[11px] font-extrabold transition-colors"
+      [class]="activeTab === 'ACTIVE' ? 'bg-[#3D1A8C] text-white' : 'text-[#5E5975]'">
+      Active {{ countByStatus('ACTIVE') }}
+    </button>
+    <button
+      type="button"
+      (click)="activeTab = 'REDEEMED'"
+      class="py-2 rounded-xl text-[11px] font-extrabold transition-colors"
+      [class]="activeTab === 'REDEEMED' ? 'bg-[#3D1A8C] text-white' : 'text-[#5E5975]'">
+      Redeemed {{ countByStatus('REDEEMED') }}
+    </button>
+    <button
+      type="button"
+      (click)="activeTab = 'EXPIRED'"
+      class="py-2 rounded-xl text-[11px] font-extrabold transition-colors"
+      [class]="activeTab === 'EXPIRED' ? 'bg-[#3D1A8C] text-white' : 'text-[#5E5975]'">
+      Expired {{ countByStatus('EXPIRED') }}
+    </button>
+  </div>
+
+  <!-- Ticket-Style Cards -->
+  <div class="space-y-3.5">
+    <div *ngFor="let item of filteredVouchers" class="wallet-ticket">
+      <div class="p-3.5 flex items-center gap-3">
+        <div
+          class="w-14 h-12 rounded-xl flex items-center justify-center shrink-0"
+          [style.background]="store.getCampaign(item.campaignId)?.bannerBg">
+          <app-campaign-artwork
+            *ngIf="store.getCampaign(item.campaignId) as c"
+            [type]="c.artwork">
+          </app-campaign-artwork>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span
+                class="w-4 h-4 rounded-full text-white text-[8px] font-extrabold flex items-center justify-center shrink-0"
+                [style.background-color]="getMerchant(item.campaignId)?.badgeColor">
+                {{ getMerchant(item.campaignId)?.code }}
+              </span>
+              <span class="text-[10px] text-[#8C87A0] font-semibold truncate">{{ getMerchant(item.campaignId)?.name }}</span>
+            </div>
+            <span
+              class="text-[9px] font-extrabold px-2 py-0.5 rounded-full shrink-0"
+              [ngClass]="{
+                'bg-[#E7F7EE] text-[#12A150]': item.status === 'ACTIVE',
+                'bg-[#EDE7FA] text-[#3D1A8C]': item.status === 'REDEEMED',
+                'bg-[#F1F0F5] text-[#8C87A0]': item.status === 'EXPIRED'
+              }">
+              {{ item.status }}
+            </span>
+          </div>
+          <h3 class="text-xs font-extrabold text-[#17132B] mt-1 truncate">
+            {{ store.getCampaign(item.campaignId)?.title }}
+          </h3>
+        </div>
+      </div>
+
+      <!-- Dashed Perforation with Notches -->
+      <div class="wallet-ticket__perforation">
+        <span class="wallet-ticket__notch wallet-ticket__notch--left"></span>
+        <span class="wallet-ticket__notch wallet-ticket__notch--right"></span>
+      </div>
+
+      <div class="px-3.5 py-2.5 flex items-center justify-between">
+        <div>
+          <p class="text-[9px] text-[#8C87A0]">Expires</p>
+          <p class="text-[11px] font-extrabold text-[#FF8A1F]">{{ item.expiresAt }}</p>
+        </div>
+        <button
+          *ngIf="item.status === 'ACTIVE'"
+          type="button"
+          (click)="store.openVoucherQr(item.code)"
+          class="bg-[#3D1A8C] hover:bg-[#2A0F66] text-white text-[11px] font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+          <span>⛶</span>
+          <span>Show QR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Desktop layout -->
+<section class="hidden md:block max-w-[1280px] mx-auto px-4 sm:px-6 py-7 pb-24">
   <div class="mb-5">
     <h1 class="text-2xl sm:text-3xl font-extrabold text-[#17132B]">My Vouchers</h1>
     <p class="text-xs text-[#8C87A0] mt-1">Track the status of every voucher you've claimed</p>
