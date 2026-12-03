@@ -1,12 +1,13 @@
-export type UserRole = 'customer' | 'merchant_cashier' | 'merchant_manager' | 'platform_admin' | 'merchant';
+export type UserRole = 'CUSTOMER' | 'MERCHANT_CASHIER' | 'MERCHANT_MANAGER' | 'PLATFORM_OPERATOR';
 
 export interface AuthUser {
   id: string;
+  code: string;
+  username: string;
   name: string;
-  email: string;
   role: UserRole;
   merchantId: string | null;
-  outletId: string | null;
+  outletName: string | null;
 }
 
 export interface AuthSession {
