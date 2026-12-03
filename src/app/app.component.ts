@@ -14,7 +14,7 @@ import { ActiveScreen, UserRole } from './types/voucher.types';
 })
 export class AppComponent implements OnInit {
   readonly store = inject(VoucherStoreService);
-  private readonly router = inject(Router);
+  router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
