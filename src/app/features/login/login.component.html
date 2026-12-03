@@ -1,0 +1,83 @@
+<section class="login-page min-h-screen flex items-center justify-center px-4 py-10">
+  <div class="w-full max-w-md">
+    <!-- Brand -->
+    <div class="flex flex-col items-center mb-8 text-center">
+      <span class="login-brand__icon">⚡</span>
+      <h1 class="text-2xl font-extrabold tracking-tight text-[#3D1A8C] mt-3">
+        Flash<span class="text-[#FF8A1F]">Voucher</span>Hunter
+      </h1>
+      <p class="text-sm text-[#5E5975] mt-1">Masuk untuk mulai hunt deal.</p>
+    </div>
+
+    <!-- Card -->
+    <div class="login-card p-7">
+      <form (ngSubmit)="submit()" novalidate>
+        <div class="mb-5">
+          <label class="login-label" for="login-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            placeholder="rani@flashvoucher.id"
+            class="login-input" />
+        </div>
+
+        <div class="mb-3">
+          <label class="login-label" for="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            placeholder="••••••••"
+            class="login-input" />
+        </div>
+
+        <div class="flex items-center justify-between mb-6 text-xs">
+          <label class="flex items-center gap-2 text-[#5E5975] cursor-pointer">
+            <input type="checkbox" class="accent-[#3D1A8C]" />
+            <span>Ingat saya</span>
+          </label>
+          <button type="button" class="text-[#3D1A8C] font-bold hover:underline">Lupa password?</button>
+        </div>
+
+        <p *ngIf="error()" class="text-xs text-[#DC2626] font-semibold mb-4 bg-[#FEECEC] px-3 py-2 rounded-lg">
+          {{ error() }}
+        </p>
+
+        <button
+          type="submit"
+          [disabled]="loading()"
+          class="login-submit w-full">
+          <span *ngIf="!loading()">Masuk</span>
+          <span *ngIf="loading()" class="inline-flex items-center gap-2">
+            <span class="login-spinner"></span> Memproses…
+          </span>
+        </button>
+      </form>
+
+      <!-- Quick Demo Login -->
+      <div class="mt-5">
+        <p class="text-xs font-bold text-[#5E5975] mb-2 text-center">Quick Demo Login</p>
+        <div class="grid grid-cols-4 gap-2">
+          <button
+            type="button"
+            *ngFor="let u of demoUsers"
+            (click)="quickLogin(u)"
+            [disabled]="loading()"
+            class="login-demo-btn">
+            {{ u.label }}
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-[#8C87A0] mt-5 leading-relaxed">
+        © 2026 Flash Voucher Hunter. All rights reserved.<br />
+        Dengan masuk, Anda menyetujui Syarat & Ketentuan serta Kebijakan Privasi.
+      </p>
+    </div>
+  </div>
+</section>

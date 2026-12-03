@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router, RouterOutlet } from '@angular/router';
 import { VoucherStoreService } from './services/voucher-store.service';
 import { NavbarComponent } from './features/navbar/navbar.component';
 import { HomeDiscoveryComponent } from './features/home-discovery/home-discovery.component';
@@ -15,6 +16,7 @@ import { QrMatrixComponent } from './shared/components/qr-matrix/qr-matrix.compo
   standalone: true,
   imports: [
     CommonModule,
+    RouterOutlet,
     NavbarComponent,
     HomeDiscoveryComponent,
     VoucherCatalogComponent,
@@ -29,4 +31,5 @@ import { QrMatrixComponent } from './shared/components/qr-matrix/qr-matrix.compo
 })
 export class AppComponent {
   readonly store = inject(VoucherStoreService);
+  readonly router = inject(Router);
 }

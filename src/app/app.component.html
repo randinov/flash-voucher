@@ -1,3 +1,6 @@
+<router-outlet *ngIf="router.url === '/login'"></router-outlet>
+
+<ng-container *ngIf="router.url !== '/login'">
 <app-navbar></app-navbar>
 
 <ng-container *ngIf="store.role() === 'customer'; else merchantArea">
@@ -71,6 +74,7 @@
       </button>
     </div>
   </section>
+</ng-container>
 </ng-container>
 
 <ng-template #merchantArea>
