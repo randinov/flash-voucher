@@ -13,18 +13,18 @@
     <div class="login-card p-7">
       <form (ngSubmit)="submit()" novalidate>
         <div class="mb-5">
-          <label class="login-label" for="login-email">Email</label>
+          <label class="login-label" for="login-username">Username</label>
           <input
-            id="login-email"
-            type="email"
-            autocomplete="email"
-            [ngModel]="email()"
-            (ngModelChange)="email.set($event)"
-            placeholder="rani@flashvoucher.id"
+            id="login-username"
+            type="text"
+            autocomplete="username"
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            placeholder="customer1"
             class="login-input" />
         </div>
 
-        <div class="mb-3">
+        <div class="mb-6">
           <label class="login-label" for="login-password">Password</label>
           <input
             id="login-password"
@@ -34,14 +34,6 @@
             (ngModelChange)="password.set($event)"
             placeholder="••••••••"
             class="login-input" />
-        </div>
-
-        <div class="flex items-center justify-between mb-6 text-xs">
-          <label class="flex items-center gap-2 text-[#5E5975] cursor-pointer">
-            <input type="checkbox" class="accent-[#3D1A8C]" />
-            <span>Ingat saya</span>
-          </label>
-          <button type="button" class="text-[#3D1A8C] font-bold hover:underline">Lupa password?</button>
         </div>
 
         <p *ngIf="error()" class="text-xs text-[#DC2626] font-semibold mb-4 bg-[#FEECEC] px-3 py-2 rounded-lg">
@@ -62,14 +54,14 @@
       <!-- Quick Demo Login -->
       <div class="mt-5">
         <p class="text-xs font-bold text-[#5E5975] mb-2 text-center">Quick Demo Login</p>
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button
             type="button"
-            *ngFor="let u of demoUsers"
-            (click)="quickLogin(u)"
+            *ngFor="let persona of demoPersonas"
+            (click)="quickLogin(persona.code)"
             [disabled]="loading()"
             class="login-demo-btn">
-            {{ u.label }}
+            {{ persona.label }}
           </button>
         </div>
       </div>

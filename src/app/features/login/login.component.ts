@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { AuthPort } from '../auth/application/auth.port';
-
-interface DemoUser { label: string; email: string; role: 'customer' | 'merchant' }
+import type { AuthSession } from '../auth/domain/auth.types';
+import { DEMO_PERSONAS } from '../auth/domain/auth-seed';
 
 @Component({
   selector: 'app-login',
@@ -17,46 +17,35 @@ export class LoginComponent {
   readonly store = inject(VoucherStoreService);
   private readonly auth = inject(AuthPort);
 
-  readonly email = signal<string>('');
+  readonly username = signal<string>('');
   readonly password = signal<string>('');
   readonly loading = signal<boolean>(false);
   readonly error = signal<string>('');
 
-  readonly demoUsers: DemoUser[] = [
-    { label: 'Rani', email: 'rani.w@example.com', role: 'customer' },
-    { label: 'Dewi', email: 'dewi@pizzapalazzo.example', role: 'merchant' },
-    { label: 'Hendra', email: 'hendra@pizzapalazzo.example', role: 'merchant' },
-    { label: 'Admin', email: 'admin@flashvoucherhunter.example', role: 'merchant' },
-  ];
+  readonly demoPersonas = DEMO_PERSONAS;
 
-  async submit(roleOverride?: 'customer' | 'merchant'): Promise<void> {
-    if (!this.email().trim() || !this.password().trim()) {
-      this.error.set('Email dan password wajib diisi.');
+  submit(): void {
+    if (!this.username().trim() || !this.password().trim()) {
+      this.error.set('Username dan password wajib diisi.');
       return;
     }
+    void this.run(() => this.auth.login(this.username(), this.password()));
+  }
+
+  quickLogin(demoCode: string): void {
+    void this.run(() => this.auth.demoLogin(demoCode));
+  }
+
+  private async run(login: () => Promise<AuthSession>): Promise<void> {
     this.error.set('');
     this.loading.set(true);
     try {
-      const session = await this.auth.login(this.email(), this.password());
-      this.loading.set(false);
-      const role = session.user.role === 'customer' ? 'customer' : 'merchant';
-      this.store.setRole(role);
-      this.store.navigate(role === 'customer' ? 'home' : 'merchant-redeem');
+      const session = await login();
+      this.store.setRole(session.user.role === 'CUSTOMER' ? 'customer' : 'merchant');
     } catch {
+      this.error.set('Username atau password salah.');
+    } finally {
       this.loading.set(false);
-      this.error.set('Email atau password salah.');
     }
-  }
-
-  quickLogin(u: DemoUser): void {
-    this.email.set(u.email);
-    this.password.set('password123');
-    void this.submit(u.role);
-  }
-
-  private roleFromEmail(email: string): 'customer' | 'merchant' {
-    const e = email.toLowerCase();
-    if (e.startsWith('rani') || e.startsWith('sari')) return 'customer';
-    return 'merchant';
   }
 }
