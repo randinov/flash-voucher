@@ -1,5 +1,189 @@
-<section *ngIf="store.selectedCampaign() as camp" class="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 pb-24">
-  <div class="text-xs text-[#8C87A0] mb-4">
+<!-- B2 Mobile Voucher Detail -->
+<div *ngIf="store.selectedCampaign() as camp" class="md:hidden flex flex-col min-h-screen bg-white">
+  <!-- Full-Bleed Artwork Top -->
+  <div class="relative h-56 shrink-0 flex flex-col justify-between" [style.background]="camp.bannerBg">
+    <div class="px-4 pt-4 flex items-center justify-between z-10">
+      <button
+        type="button"
+        (click)="store.navigate('home')"
+        aria-label="Back to home"
+        class="w-9 h-9 rounded-full bg-white text-[#17132B] font-extrabold text-sm flex items-center justify-center shadow-sm">
+        ‹
+      </button>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="shareCampaign()"
+          aria-label="Share campaign"
+          class="w-9 h-9 rounded-full bg-white text-[#17132B] text-xs font-extrabold flex items-center justify-center shadow-sm">
+          ⇪
+        </button>
+        <button
+          type="button"
+          (click)="favorited = !favorited"
+          aria-label="Add to favorites"
+          class="w-9 h-9 rounded-full bg-white text-xs font-extrabold flex items-center justify-center shadow-sm"
+          [class.text-[#E11D48]]="favorited"
+          [class.text-[#17132B]]="!favorited">
+          {{ favorited ? '♥' : '♡' }}
+        </button>
+      </div>
+    </div>
+    <div class="w-48 h-40 mx-auto translate-y-1 pointer-events-none">
+      <app-campaign-artwork [type]="camp.artwork"></app-campaign-artwork>
+    </div>
+  </div>
+
+  <!-- Overlapping Rounded-Top White Sheet -->
+  <div class="flex-1 bg-white rounded-t-[24px] -mt-5 relative z-10 px-5 pt-5 pb-28 space-y-4">
+    <div class="flex items-center justify-between">
+      <span
+        class="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-1 rounded-full"
+        [ngClass]="camp.status === 'LIVE'
+          ? 'bg-[#E7F7EE] text-[#12A150]'
+          : 'bg-[#EDE7FA] text-[#3D1A8C]'">
+        <span
+          class="w-1.5 h-1.5 rounded-full"
+          [class.bg-[#12A150]]="camp.status === 'LIVE'"
+          [class.bg-[#FFC21A]]="camp.status !== 'LIVE'"></span>
+        {{ camp.status === 'LIVE' ? 'Campaign live' : 'Opens soon' }}
+      </span>
+      <span class="bg-[#FFC21A] text-[#2A0F66] text-[10px] font-extrabold px-2.5 py-1 rounded-lg">
+        {{ camp.badgeLabel }}
+      </span>
+    </div>
+
+    <div>
+      <h1 class="text-lg font-extrabold text-[#17132B] leading-tight">{{ camp.title }}</h1>
+      <div class="flex items-center gap-2 mt-1.5" *ngIf="merchant">
+        <span
+          class="w-5 h-5 rounded-md text-white text-[9px] font-extrabold flex items-center justify-center"
+          [style.background-color]="merchant.badgeColor">
+          {{ merchant.code }}
+        </span>
+        <span class="text-xs font-semibold text-[#5E5975]">{{ merchant.name }}</span>
+        <span class="bg-[#FFF7E0] text-[#D97706] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+          ★ {{ merchant.rating }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Gray Rounded Countdown Box -->
+    <div class="bg-[#F5F4F9] rounded-2xl p-3 flex items-center justify-between gap-2">
+      <div>
+        <p class="text-[10px] font-bold text-[#5E5975]">Campaign closes in</p>
+        <p class="text-[10px] text-[#8C87A0] tabular-nums">{{ camp.period }}</p>
+      </div>
+      <div class="flex items-center gap-1.5 text-center tabular-nums">
+        <div class="bg-[#2A0F66] text-white rounded-xl w-11 py-1.5">
+          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts().hrs }}</div>
+          <div class="text-[7px] text-white/60 font-bold">HRS</div>
+        </div>
+        <div class="bg-[#2A0F66] text-white rounded-xl w-11 py-1.5">
+          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts().mins }}</div>
+          <div class="text-[7px] text-white/60 font-bold">MIN</div>
+        </div>
+        <div class="bg-[#2A0F66] text-white rounded-xl w-11 py-1.5">
+          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts().secs }}</div>
+          <div class="text-[7px] text-white/60 font-bold">SEC</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock Row -->
+    <div class="tabular-nums">
+      <div class="flex items-baseline justify-between text-xs mb-1.5">
+        <span>
+          <strong class="text-base font-extrabold text-[#FF8A1F]">{{ camp.remaining }}</strong>
+          <span class="font-bold text-[#17132B]"> vouchers left</span>
+        </span>
+        <span class="text-[11px] text-[#8C87A0]">of {{ camp.allocation }}</span>
+      </div>
+      <div class="w-full h-1.5 bg-[#F5F4F9] rounded-full overflow-hidden">
+        <div
+          class="h-full bg-[#FFC21A] rounded-full"
+          [style.width.%]="(camp.remaining / camp.allocation) * 100">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-Column Gray Boxes -->
+    <div class="grid grid-cols-2 gap-2.5 text-xs">
+      <div class="bg-[#F5F4F9] rounded-xl p-3">
+        <p class="text-[10px] text-[#8C87A0]">Min. transaction</p>
+        <p class="font-extrabold text-[#17132B] mt-0.5 tabular-nums">
+          IDR {{ camp.minTransaction | number:'1.0-0' }}
+        </p>
+      </div>
+      <div class="bg-[#F5F4F9] rounded-xl p-3">
+        <p class="text-[10px] text-[#8C87A0]">Valid until</p>
+        <p class="font-extrabold text-[#17132B] mt-0.5">{{ camp.validUntil }}</p>
+      </div>
+    </div>
+
+    <div *ngIf="feedbackMessage" class="bg-[#E7F7EE] text-[#12A150] text-xs font-bold p-3 rounded-xl">
+      {{ feedbackMessage }}
+    </div>
+
+    <!-- Terms & Conditions -->
+    <div>
+      <h2 class="text-xs font-extrabold text-[#17132B] mb-2">Terms &amp; conditions</h2>
+      <ul class="space-y-1.5 text-[11px] text-[#5E5975]">
+        <li *ngFor="let term of camp.terms" class="flex items-start gap-2">
+          <span class="text-[#12A150] font-extrabold">✓</span>
+          <span>{{ term }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Merchant Mini-Card -->
+    <div class="bg-[#F5F4F9] rounded-2xl p-3 flex items-center justify-between" *ngIf="merchant">
+      <div class="flex items-center gap-2.5">
+        <span
+          class="w-8 h-8 rounded-xl text-white font-extrabold text-xs flex items-center justify-center"
+          [style.background-color]="merchant.badgeColor">
+          {{ merchant.code }}
+        </span>
+        <div>
+          <p class="text-xs font-extrabold text-[#17132B]">{{ merchant.name }}</p>
+          <p class="text-[10px] text-[#8C87A0]">{{ merchant.subCategory }} · Open {{ merchant.openingHours }}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        (click)="store.navigate('discover')"
+        class="text-xs font-extrabold text-[#3D1A8C]">
+        View
+      </button>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E8E5F2] px-5 py-3 flex items-center justify-between gap-4">
+    <div class="shrink-0">
+      <p class="text-[10px] text-[#8C87A0]">Discount</p>
+      <p class="text-base font-extrabold text-[#3D1A8C]">{{ camp.discountText }}</p>
+    </div>
+    <button
+      *ngIf="!alreadyClaimed"
+      type="button"
+      (click)="onClaim(camp.id)"
+      class="flex-1 bg-[#FFC21A] hover:bg-[#F5B400] text-[#2A0F66] font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition">
+      ⚡ Claim voucher
+    </button>
+    <button
+      *ngIf="alreadyClaimed"
+      type="button"
+      (click)="store.navigate('wallet')"
+      class="flex-1 bg-[#12A150] text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition">
+      View Voucher QR →
+    </button>
+  </div>
+</div>
+
+<!-- Desktop Voucher Detail -->
+<section *ngIf="store.selectedCampaign() as camp" class="hidden md:block max-w-[1280px] mx-auto px-4 sm:px-6 pt-5 md:pt-7 pb-24">
+  <div class="flex text-xs text-[#8C87A0] mb-4">
     <button type="button" (click)="store.navigate('home')" class="hover:text-[#3D1A8C]">Home</button>
     <span class="mx-1.5">/</span>
     <span>{{ merchant?.name }}</span>
@@ -10,7 +194,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Left Column -->
     <div class="lg:col-span-8 space-y-5">
-      <div class="relative h-64 sm:h-72 rounded-[20px] flex items-center justify-center overflow-hidden" [style.background]="camp.bannerBg">
+      <div class="relative h-44 sm:h-72 rounded-[20px] flex items-center justify-center overflow-hidden" [style.background]="camp.bannerBg">
         <span class="absolute top-4 left-4 bg-[#FFC21A] text-[#17132B] text-xs font-extrabold px-3.5 py-1.5 rounded-full">
           {{ camp.badgeLabel }}
         </span>
@@ -141,10 +325,19 @@
       </div>
 
       <button
+        *ngIf="!alreadyClaimed"
         type="button"
         (click)="onClaim(camp.id)"
         class="w-full bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B] font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition">
         ⚡ Claim voucher
+      </button>
+
+      <button
+        *ngIf="alreadyClaimed"
+        type="button"
+        (click)="store.navigate('wallet')"
+        class="w-full bg-[#12A150] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition">
+        ✓ Claimed · Open My Vouchers
       </button>
 
       <div *ngIf="feedbackMessage" class="bg-[#E7F7EE] text-[#12A150] text-xs font-bold p-3 rounded-xl flex items-center justify-between gap-2">

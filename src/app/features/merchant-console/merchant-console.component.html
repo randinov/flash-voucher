@@ -1,4 +1,184 @@
-<div class="merchant-shell grid grid-cols-1 lg:grid-cols-12">
+<!-- B5 Mobile Merchant POS -->
+<div class="md:hidden merchant-pos flex flex-col min-h-screen">
+  <!-- Dark Camera Viewfinder Top -->
+  <div class="shrink-0 bg-[#140B2E] text-white">
+    <div class="px-4 py-3 flex items-center justify-between">
+      <button
+        type="button"
+        (click)="store.setRole('customer')"
+        class="w-8 h-8 rounded-full bg-white/10 text-white font-extrabold flex items-center justify-center">
+        ‹
+      </button>
+      <div class="text-center">
+        <p class="text-xs font-extrabold">Redeem voucher</p>
+        <p class="text-[10px] text-white/60">Pizza Palazzo · Senayan City</p>
+      </div>
+      <span class="w-8"></span>
+    </div>
+
+    <!-- Yellow Corner Brackets + Glowing Laser -->
+    <div class="py-6 flex flex-col items-center justify-center">
+      <div class="pos-frame relative flex items-center justify-center">
+        <span class="pos-frame__bracket pos-frame__bracket--tl"></span>
+        <span class="pos-frame__bracket pos-frame__bracket--tr"></span>
+        <span class="pos-frame__bracket pos-frame__bracket--bl"></span>
+        <span class="pos-frame__bracket pos-frame__bracket--br"></span>
+        <div class="pos-frame__laser"></div>
+      </div>
+      <p class="text-[10px] text-white/60 mt-4">Align the customer's QR code within the frame</p>
+    </div>
+  </div>
+
+  <!-- White Bottom Sheet -->
+  <div class="flex-1 bg-white text-[#17132B] rounded-t-[26px] px-5 pt-2.5 pb-6 flex flex-col">
+    <div class="w-9 h-1 rounded-full bg-[#E8E5F2] mx-auto mb-4"></div>
+
+    <!-- Manual Code Entry -->
+    <div *ngIf="showManual" class="mb-4 bg-[#F5F4F9] p-3 rounded-2xl space-y-2">
+      <div class="flex gap-1.5">
+        <input
+          type="text"
+          [(ngModel)]="codeInput"
+          (keyup.enter)="onValidate()"
+          placeholder="PZ-LR50-8F3K-2Q9X"
+          class="flex-1 bg-white border border-[#E8E5F2] rounded-xl px-3 py-2 font-mono text-[11px] font-bold uppercase outline-none" />
+        <button
+          type="button"
+          (click)="onValidate()"
+          class="bg-[#3D1A8C] text-white text-[11px] font-extrabold px-4 rounded-xl">
+          Check
+        </button>
+      </div>
+    </div>
+
+    <!-- History View -->
+    <div *ngIf="showHistory" class="space-y-2 flex-1">
+      <div class="flex items-center justify-between mb-2">
+        <p class="text-xs font-extrabold text-[#17132B]">Today's Redemptions</p>
+        <button type="button" (click)="showHistory = false" class="text-[11px] font-extrabold text-[#3D1A8C]">Back</button>
+      </div>
+      <div *ngFor="let row of store.redemptionLogs()" class="bg-[#F5F4F9] rounded-xl p-2.5 flex items-center justify-between text-[11px]">
+        <div>
+          <p class="font-mono font-bold text-[#17132B]">{{ row.voucherCode }}</p>
+          <p class="text-[10px] text-[#8C87A0]">{{ row.time }} · {{ row.customerName }} · {{ row.billAmount ? ('IDR ' + (row.billAmount | number:'1.0-0')) : '—' }}</p>
+        </div>
+        <span
+          class="text-[9px] font-extrabold px-2 py-0.5 rounded-full"
+          [ngClass]="{
+            'bg-[#EDE7FA] text-[#3D1A8C]': row.result === 'REDEEMED',
+            'bg-[#FEECEC] text-[#DC2626]': row.result !== 'REDEEMED'
+          }">
+          {{ row.result }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Validation Result -->
+    <div *ngIf="!showHistory" class="flex-1">
+      <!-- Status Banner -->
+      <div
+        class="rounded-2xl p-3 flex items-center gap-2.5 mb-3"
+        [ngClass]="validationState.valid ? 'bg-[#E7F7EE]' : (validationState.reason?.includes('minimum') || validationState.reason?.includes('below') ? 'bg-[#FEECEC]' : 'bg-[#FFF4E6]')">
+        <span
+          class="w-7 h-7 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0"
+          [ngClass]="validationState.valid ? 'bg-[#12A150]' : (validationState.reason?.includes('minimum') || validationState.reason?.includes('below') ? 'bg-[#DC2626]' : 'bg-[#FF8A1F]')">
+          {{ validationState.valid ? '✓' : '!' }}
+        </span>
+        <div>
+          <p
+            class="text-xs font-extrabold"
+            [ngClass]="validationState.valid ? 'text-[#0A5C3C]' : (validationState.reason?.includes('minimum') || validationState.reason?.includes('below') ? 'text-[#8B1A1A]' : 'text-[#8B4513]')">
+            {{ validationState.valid ? 'Voucher is valid' : 'Cannot redeem' }}
+          </p>
+          <p
+            class="text-[10px]"
+            [ngClass]="validationState.valid ? 'text-[#12A150]' : (validationState.reason?.includes('minimum') || validationState.reason?.includes('below') ? 'text-[#DC2626]' : 'text-[#FF8A1F]')">
+            {{ validationState.valid ? 'Verified · Not previously redeemed' : validationState.reason }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Metadata -->
+      <div *ngIf="validationState.campaign" class="space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <div>
+            <p class="text-[10px] text-[#8C87A0]">Campaign</p>
+            <p class="font-extrabold text-[#17132B]">{{ validationState.campaign.title }}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-[#8C87A0]">Customer</p>
+            <p class="font-extrabold text-[#17132B]">{{ validationState.voucher?.customerName }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <p class="text-[10px] text-[#8C87A0]">Discount</p>
+            <p class="font-extrabold text-[#17132B]">{{ validationState.campaign.discountText }}</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-[#8C87A0]">Min. txn</p>
+            <p class="font-extrabold text-[#17132B] tabular-nums">IDR {{ validationState.campaign.minTransaction | number:'1.0-0' }}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-[#8C87A0]">Expires</p>
+            <p class="font-extrabold text-[#17132B]">{{ validationState.voucher?.expiresAt }}</p>
+          </div>
+        </div>
+
+        <!-- Bill Amount Input -->
+        <div>
+          <label class="text-[10px] text-[#8C87A0] block mb-1">Bill amount (before discount)</label>
+          <div
+            class="border-2 rounded-xl px-3 py-2 flex items-center"
+            [class.border-[#3D1A8C]]="validationState.valid"
+            [class.border-[#DC2626]]="!validationState.valid">
+            <span class="text-xs font-extrabold text-[#17132B] mr-1.5">IDR</span>
+            <input
+              type="number"
+              [(ngModel)]="billAmount"
+              class="w-full text-sm font-extrabold text-[#17132B] tabular-nums outline-none bg-transparent" />
+          </div>
+        </div>
+
+        <div *ngIf="posFeedback" class="text-xs font-bold px-3 py-2.5 rounded-xl bg-[#F5F4F9] text-[#17132B]">
+          {{ posFeedback }}
+        </div>
+
+        <button
+          *ngIf="validationState.valid"
+          type="button"
+          (click)="onConfirmRedemption()"
+          class="w-full bg-[#12A150] hover:bg-[#0E8A43] text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition">
+          ✓ Confirm redemption
+        </button>
+      </div>
+
+      <div *ngIf="!validationState.campaign" class="py-8 text-center text-xs text-[#8C87A0]">
+        Voucher not found. Tap "Enter code manually" below.
+      </div>
+    </div>
+
+    <!-- Bottom Links -->
+    <div class="flex items-center justify-between pt-3 text-[11px] font-extrabold border-t border-[#E8E5F2] mt-3">
+      <button
+        type="button"
+        (click)="showManual = !showManual; showHistory = false"
+        class="text-[#3D1A8C]">
+        {{ showManual ? '← Back to scanner' : '⌨ Enter code manually' }}
+      </button>
+      <button
+        type="button"
+        (click)="showHistory = !showHistory; showManual = false"
+        class="text-[#8C87A0]">
+        {{ showHistory ? '← Back' : '📋 History' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Desktop Merchant Console -->
+<div class="hidden md:block merchant-shell grid grid-cols-1 lg:grid-cols-12">
   <!-- Left Dark Purple Console Sidebar -->
   <aside class="merchant-shell__sidebar lg:col-span-3 xl:col-span-2 p-5 flex flex-col justify-between">
     <div>

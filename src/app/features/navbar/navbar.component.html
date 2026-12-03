@@ -1,36 +1,8 @@
 <header class="fvh-navbar">
   <!-- Role & Demo Controls Strip -->
-  <div class="bg-[#2A0F66] text-white text-xs px-4 py-1.5">
-    <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-[#FFC21A]">FLASH VOUCHER HUNTER</span>
-        <span class="text-white/60 hidden sm:inline">· Angular 19 Modular Build</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          (click)="store.setRole('customer')"
-          [class]="store.role() === 'customer' ? 'bg-[#FFC21A] text-[#17132B] font-bold px-2.5 py-0.5 rounded-full' : 'bg-white/10 text-white/85 px-2.5 py-0.5 rounded-full'">
-          Customer · Rani W.
-        </button>
-        <button
-          type="button"
-          (click)="store.setRole('merchant')"
-          [class]="store.role() === 'merchant' ? 'bg-[#FFC21A] text-[#17132B] font-bold px-2.5 py-0.5 rounded-full' : 'bg-white/10 text-white/85 px-2.5 py-0.5 rounded-full'">
-          Merchant · Dewi W.
-        </button>
-        <button
-          type="button"
-          (click)="store.resetDemo()"
-          class="bg-white/10 hover:bg-white/20 text-white px-2.5 py-0.5 rounded-full">
-          Reset
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Primary Desktop Header -->
-  <div *ngIf="store.role() === 'customer'" class="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  <div *ngIf="store.role() === 'customer'" class="hidden md:flex max-w-[1280px] mx-auto px-4 sm:px-6 h-16 items-center justify-between gap-4">
     <div class="flex items-center gap-8">
       <button type="button" (click)="store.navigate('home')" class="flex items-center gap-2.5 text-left">
         <span class="fvh-navbar__brand-icon">⚡</span>
@@ -103,7 +75,7 @@
 
 <!-- Responsive Mobile Bottom Navigation (Customer) -->
 <nav
-  *ngIf="store.role() === 'customer'"
+  *ngIf="store.role() === 'customer' && store.activeScreen() !== 'detail' && store.activeScreen() !== 'qr'"
   class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E8E5F2] px-2 py-2 flex items-center justify-around">
   <button
     type="button"
