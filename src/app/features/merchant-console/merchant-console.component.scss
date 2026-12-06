@@ -9,7 +9,7 @@
   &__nav-btn {
     width: 100%;
     text-align: left;
-    padding: 11px 14px;
+    padding: 8px 14px;
     border-radius: 12px;
     font-size: 13px;
     font-weight: 600;
@@ -97,7 +97,7 @@
 .scanner-box {
   background: #140C2E;
   border-radius: 16px;
-  height: 175px;
+  height: 110px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -106,17 +106,17 @@
   overflow: hidden;
 
   &__reticle {
-    width: 96px;
-    height: 96px;
+    width: 56px;
+    height: 56px;
     border: 2.5px solid var(--fvh-yellow);
-    border-radius: 18px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   &__laser {
-    width: 72px;
+    width: 40px;
     height: 3px;
     background: var(--fvh-orange);
     box-shadow: 0 0 12px var(--fvh-orange);

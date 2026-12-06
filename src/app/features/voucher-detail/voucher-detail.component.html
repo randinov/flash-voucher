@@ -125,6 +125,24 @@
       {{ feedbackMessage }}
     </div>
 
+    <div
+      *ngIf="claimFeedback() as cf"
+      class="rounded-xl p-3 text-xs font-bold flex items-center justify-between gap-2"
+      [ngClass]="{
+        'bg-[#E7F7EE] text-[#12A150]': cf.kind === 'CREATED',
+        'bg-[#FFF7E0] text-[#D97706]': cf.kind === 'ALREADY_CLAIMED',
+        'bg-[#FDECEC] text-[#D92D20]': cf.kind !== 'CREATED' && cf.kind !== 'ALREADY_CLAIMED'
+      }">
+      <span>{{ cf.message }}</span>
+      <button
+        *ngIf="cf.voucherCode"
+        type="button"
+        (click)="openVoucherQr(cf.voucherCode)"
+        class="underline font-extrabold shrink-0">
+        {{ cf.kind === 'CREATED' ? 'View my voucher QR →' : 'View my voucher →' }}
+      </button>
+    </div>
+
     <!-- Terms & Conditions -->
     <div>
       <h2 class="text-xs font-extrabold text-[#17132B] mb-2">Terms &amp; conditions</h2>
@@ -165,18 +183,31 @@
       <p class="text-base font-extrabold text-[#3D1A8C]">{{ camp.discountText }}</p>
     </div>
     <button
-      *ngIf="!alreadyClaimed"
+      *ngIf="activeVoucher"
       type="button"
-      (click)="onClaim(camp.id)"
-      class="flex-1 bg-[#FFC21A] hover:bg-[#F5B400] text-[#2A0F66] font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition">
-      ⚡ Claim voucher
+      (click)="store.openVoucherQr(activeVoucher.code)"
+      class="flex-1 bg-[#12A150] hover:bg-[#0E8A43] text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition">
+      View Voucher QR →
     </button>
     <button
-      *ngIf="alreadyClaimed"
+      *ngIf="!activeVoucher"
       type="button"
-      (click)="store.navigate('wallet')"
-      class="flex-1 bg-[#12A150] text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition">
-      View Voucher QR →
+      (click)="onClaim(camp.id)"
+      [disabled]="claimDisabled"
+      class="flex-1 font-extrabold text-xs py-3.5 rounded-2xl shadow-sm transition flex items-center justify-center gap-2"
+      [ngClass]="claimDisabled
+        ? 'bg-[#F1F0F5] text-[#8C87A0] cursor-not-allowed'
+        : 'bg-[#FFC21A] hover:bg-[#F5B400] text-[#2A0F66]'">
+      <span
+        *ngIf="claiming()"
+        class="w-3.5 h-3.5 border-2 border-[#2A0F66]/30 border-t-[#2A0F66] rounded-full animate-spin">
+      </span>
+      <span *ngIf="claiming()">Claiming…</span>
+      <span *ngIf="!claiming() && campaignNotLive">
+        {{ camp.status === 'UPCOMING' ? '⏳ ' + camp.timeLabel : 'Campaign ended' }}
+      </span>
+      <span *ngIf="!claiming() && !campaignNotLive && soldOut">Sold out</span>
+      <span *ngIf="!claiming() && !campaignNotLive && !soldOut">⚡ Claim voucher</span>
     </button>
   </div>
 </div>
@@ -325,24 +356,54 @@
       </div>
 
       <button
-        *ngIf="!alreadyClaimed"
+        *ngIf="activeVoucher"
         type="button"
-        (click)="onClaim(camp.id)"
-        class="w-full bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B] font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition">
-        ⚡ Claim voucher
+        (click)="store.openVoucherQr(activeVoucher.code)"
+        class="w-full bg-[#12A150] hover:bg-[#0E8A43] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition">
+        ✓ Claimed · View Voucher QR
       </button>
 
       <button
-        *ngIf="alreadyClaimed"
+        *ngIf="!activeVoucher"
         type="button"
-        (click)="store.navigate('wallet')"
-        class="w-full bg-[#12A150] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition">
-        ✓ Claimed · Open My Vouchers
+        (click)="onClaim(camp.id)"
+        [disabled]="claimDisabled"
+        class="w-full font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2"
+        [ngClass]="claimDisabled
+          ? 'bg-[#F1F0F5] text-[#8C87A0] cursor-not-allowed shadow-none'
+          : 'bg-[#FFC21A] hover:bg-[#F5B400] text-[#17132B]'">
+        <span
+          *ngIf="claiming()"
+          class="w-4 h-4 border-2 border-[#17132B]/30 border-t-[#17132B] rounded-full animate-spin">
+        </span>
+        <span *ngIf="claiming()">Claiming your voucher…</span>
+        <span *ngIf="!claiming() && campaignNotLive">
+          {{ camp.status === 'UPCOMING' ? '⏳ ' + camp.timeLabel : 'Campaign ended' }}
+        </span>
+        <span *ngIf="!claiming() && !campaignNotLive && soldOut">Sold out</span>
+        <span *ngIf="!claiming() && !campaignNotLive && !soldOut">⚡ Claim voucher</span>
       </button>
 
-      <div *ngIf="feedbackMessage" class="bg-[#E7F7EE] text-[#12A150] text-xs font-bold p-3 rounded-xl flex items-center justify-between gap-2">
-        <span>{{ feedbackMessage }}</span>
-        <button type="button" (click)="store.navigate('wallet')" class="underline">Open Wallet</button>
+      <div
+        *ngIf="claimFeedback() as cf"
+        class="rounded-xl p-3 text-xs font-bold flex items-center justify-between gap-2"
+        [ngClass]="{
+          'bg-[#E7F7EE] text-[#12A150]': cf.kind === 'CREATED',
+          'bg-[#FFF7E0] text-[#D97706]': cf.kind === 'ALREADY_CLAIMED',
+          'bg-[#FDECEC] text-[#D92D20]': cf.kind !== 'CREATED' && cf.kind !== 'ALREADY_CLAIMED'
+        }">
+        <span>{{ cf.message }}</span>
+        <button
+          *ngIf="cf.voucherCode"
+          type="button"
+          (click)="openVoucherQr(cf.voucherCode)"
+          class="underline font-extrabold shrink-0">
+          {{ cf.kind === 'CREATED' ? 'View my voucher QR →' : 'View my voucher →' }}
+        </button>
+      </div>
+
+      <div *ngIf="feedbackMessage" class="bg-[#E7F7EE] text-[#12A150] text-xs font-bold p-3 rounded-xl">
+        {{ feedbackMessage }}
       </div>
 
       <p class="text-[11px] text-center text-[#8C87A0]">

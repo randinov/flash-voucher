@@ -83,8 +83,13 @@
     class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
     [class.text-[#3D1A8C]]="store.activeScreen() === 'home'"
     [class.text-[#8C87A0]]="store.activeScreen() !== 'home'">
-    <span>🏠</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+      <path [attr.fill]="store.activeScreen() === 'home' ? 'currentColor' : 'none'"
+        d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <path d="M9 22V12h6v10" />
+    </svg>
     <span>Home</span>
+    <span class="h-0.5 w-5 rounded-full bg-[#3D1A8C]" [class.invisible]="store.activeScreen() !== 'home'"></span>
   </button>
   <button
     type="button"
@@ -92,8 +97,12 @@
     class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
     [class.text-[#3D1A8C]]="store.activeScreen() === 'discover'"
     [class.text-[#8C87A0]]="store.activeScreen() !== 'discover'">
-    <span>🧭</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+      <circle cx="12" cy="12" r="10" />
+      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88" />
+    </svg>
     <span>Discover</span>
+    <span class="h-0.5 w-5 rounded-full bg-[#3D1A8C]" [class.invisible]="store.activeScreen() !== 'discover'"></span>
   </button>
   <button
     type="button"
@@ -101,8 +110,15 @@
     class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
     [class.text-[#3D1A8C]]="store.activeScreen() === 'wallet' || store.activeScreen() === 'qr'"
     [class.text-[#8C87A0]]="store.activeScreen() !== 'wallet' && store.activeScreen() !== 'qr'">
-    <span>🎟️</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+      <path d="M13 5v2" />
+      <path d="M13 11v2" />
+      <path d="M13 17v2" />
+    </svg>
     <span>Vouchers</span>
+    <span class="h-0.5 w-5 rounded-full bg-[#3D1A8C]"
+      [class.invisible]="store.activeScreen() !== 'wallet' && store.activeScreen() !== 'qr'"></span>
   </button>
   <button
     type="button"
@@ -110,7 +126,10 @@
     class="flex flex-col items-center gap-0.5 text-[11px] font-bold"
     [class.text-[#3D1A8C]]="store.activeScreen() === 'missions'"
     [class.text-[#8C87A0]]="store.activeScreen() !== 'missions'">
-    <span>⭐</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+      <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.74Z" />
+    </svg>
     <span>Missions</span>
+    <span class="h-0.5 w-5 rounded-full bg-[#3D1A8C]" [class.invisible]="store.activeScreen() !== 'missions'"></span>
   </button>
 </nav>
