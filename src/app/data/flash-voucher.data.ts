@@ -300,10 +300,55 @@ export const SEED_CAMPAIGNS: Campaign[] = [
       'Minimum transaction IDR 50,000.',
     ],
   },
+  {
+    id: 'C-1009',
+    merchantId: 'M-01',
+    title: 'Dinner Duo – Free Dessert',
+    badgeLabel: 'FREE DESSERT',
+    discountText: 'Free Dessert',
+    minTransaction: 150000,
+    allocation: 80,
+    remaining: 80,
+    status: 'UPCOMING',
+    timeLabel: 'Starts 18:30 WIB',
+    period: '18:30 – 21:00 WIB',
+    validUntil: 'Today 23:59 WIB',
+    category: 'Food & Drink',
+    artwork: 'pizza',
+    bannerBg: 'linear-gradient(135deg, #FBD9A2 0%, #F5B661 100%)',
+    terms: [
+      'One complimentary shared dessert for every two dine-in main courses.',
+      'Minimum transaction IDR 150,000 in a single receipt.',
+      'Redeemable at all Pizza Palazzo outlets today until 21:00 WIB.',
+    ],
+  },
+  {
+    id: 'C-1010',
+    merchantId: 'M-01',
+    title: 'Family Feast – 30% Off',
+    badgeLabel: '30% OFF',
+    discountText: '30%',
+    minTransaction: 250000,
+    allocation: 200,
+    remaining: 88,
+    status: 'LIVE',
+    timeLabel: 'Ends 20:00 WIB',
+    period: '11:00 – 20:00 WIB',
+    validUntil: 'Today 23:59 WIB',
+    category: 'Food & Drink',
+    artwork: 'pizza',
+    bannerBg: 'linear-gradient(135deg, #FBC7A4 0%, #F09A5A 100%)',
+    terms: [
+      '30% discount for dine-in groups of two or more.',
+      'Minimum transaction IDR 250,000 before tax and service charge.',
+      'Show the voucher QR code to the cashier before payment.',
+    ],
+  },
 ];
 
 export const SEED_VOUCHERS: ClaimedVoucher[] = [
   {
+    id: 'a7f8c2d0-1234-4abc-9def-0123456789ab',
     code: 'PZ-LR50-8F3K-2Q9X',
     campaignId: 'C-1001',
     customerId: 'U-2001',
@@ -313,6 +358,7 @@ export const SEED_VOUCHERS: ClaimedVoucher[] = [
     expiresAt: 'Today 23:59 WIB',
   },
   {
+    id: 'b3c1f4a2-2345-4bde-9f01-23456789abcd',
     code: 'KS-LAT1-3Z7P-9R2W',
     campaignId: 'C-1002',
     customerId: 'U-2001',
@@ -322,6 +368,7 @@ export const SEED_VOUCHERS: ClaimedVoucher[] = [
     expiresAt: 'Today 23:59 WIB',
   },
   {
+    id: 'c9d2b5e3-3456-4cef-8a12-3456789abcde',
     code: 'US-WK15-5N8M-1K4J',
     campaignId: 'C-1004',
     customerId: 'U-2001',
@@ -331,6 +378,7 @@ export const SEED_VOUCHERS: ClaimedVoucher[] = [
     expiresAt: 'Sat 23:59 WIB',
   },
   {
+    id: 'd4e6a7f1-4567-4df0-9b23-456789abcdef',
     code: 'BB-CC25-9W2E-6P1R',
     campaignId: 'C-1006',
     customerId: 'U-2001',
@@ -341,6 +389,7 @@ export const SEED_VOUCHERS: ClaimedVoucher[] = [
     redeemedAt: 'Redeemed 14 Nov, 12:41',
   },
   {
+    id: 'e5f8b3c2-5678-4e01-8c34-56789abcdef0',
     code: 'BM-2F1B-4X7L-8T2Q',
     campaignId: 'C-1008',
     customerId: 'U-2001',
@@ -351,12 +400,59 @@ export const SEED_VOUCHERS: ClaimedVoucher[] = [
   },
 ];
 
+const REDEMPTION_CUSTOMERS = ['Bagas P.', 'Mei L.', 'Sari D.', 'Adit R.', 'Nadia K.', 'Fajar T.'];
+const M01_OUTLETS = ['Senayan City', 'Grand Indonesia', 'Kota Kasablanka', 'PIK Avenue'];
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function voucherCodeGroup(seed: number): string {
+  let out = '';
+  for (let i = 0; i < 4; i += 1) {
+    out += CODE_ALPHABET[(seed * 5 + i * 11) % CODE_ALPHABET.length];
+  }
+  return out;
+}
+
+interface RedeemedLogSpec {
+  campaignId: string;
+  codeTag: string;
+  count: number;
+  firstId: number;
+  startHour: number;
+  startMinute: number;
+  minuteStep: number;
+  minBill: number;
+  billSpread: number;
+}
+
+function generateRedeemedLogs(spec: RedeemedLogSpec): RedemptionLog[] {
+  const logs: RedemptionLog[] = [];
+  for (let i = 0; i < spec.count; i += 1) {
+    const seed = (i + 1) * 17;
+    const totalMinutes = spec.startHour * 60 + spec.startMinute - i * spec.minuteStep;
+    const hour = Math.floor(totalMinutes / 60);
+    const minute = totalMinutes % 60;
+    logs.push({
+      id: `R-${spec.firstId + i}`,
+      time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+      voucherCode: `${spec.codeTag}-${voucherCodeGroup(seed)}-${voucherCodeGroup(seed + 97)}`,
+      campaignId: spec.campaignId,
+      customerName: REDEMPTION_CUSTOMERS[i % REDEMPTION_CUSTOMERS.length],
+      outlet: M01_OUTLETS[i % M01_OUTLETS.length],
+      billAmount: spec.minBill + ((seed * 53000) % spec.billSpread),
+      result: 'REDEEMED',
+    });
+  }
+  return logs;
+}
+
 export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
   {
     id: 'R-01',
     time: '12:41',
     voucherCode: 'PZ-LR50-8F3K-2Q9X',
+    campaignId: 'C-1001',
     customerName: 'Rani W.',
+    outlet: 'Senayan City',
     billAmount: 128000,
     result: 'REDEEMED',
   },
@@ -364,7 +460,9 @@ export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
     id: 'R-02',
     time: '12:38',
     voucherCode: 'PZ-LR50-7M1D-4B6N',
+    campaignId: 'C-1001',
     customerName: 'Bagas P.',
+    outlet: 'Grand Indonesia',
     billAmount: 215500,
     result: 'REDEEMED',
   },
@@ -372,7 +470,9 @@ export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
     id: 'R-03',
     time: '12:36',
     voucherCode: 'PZ-LR50-8F3K-2Q9X',
+    campaignId: 'C-1001',
     customerName: 'Rani W.',
+    outlet: 'Senayan City',
     billAmount: null,
     result: 'ALREADY USED',
   },
@@ -380,10 +480,34 @@ export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
     id: 'R-04',
     time: '12:31',
     voucherCode: 'PZ-LR50-4T8C-1H5V',
+    campaignId: 'C-1001',
     customerName: 'Mei L.',
+    outlet: 'PIK Avenue',
     billAmount: 96000,
     result: 'BELOW MIN.',
   },
+  ...generateRedeemedLogs({
+    campaignId: 'C-1001',
+    codeTag: 'PZ-LR50',
+    count: 18,
+    firstId: 5,
+    startHour: 12,
+    startMinute: 39,
+    minuteStep: 2,
+    minBill: 102000,
+    billSpread: 150000,
+  }),
+  ...generateRedeemedLogs({
+    campaignId: 'C-1010',
+    codeTag: 'PZ-FF30',
+    count: 30,
+    firstId: 23,
+    startHour: 12,
+    startMinute: 30,
+    minuteStep: 2,
+    minBill: 255000,
+    billSpread: 240000,
+  }),
 ];
 
 export const SEED_MISSIONS: MissionItem[] = [

@@ -1,0 +1,278 @@
+<div class="manager-shell grid grid-cols-1 lg:grid-cols-12">
+  <!-- Dark Purple Manager Sidebar -->
+  <aside class="manager-shell__sidebar hidden lg:flex lg:col-span-3 xl:col-span-2 px-4 py-5 flex-col justify-between">
+    <div>
+      <div class="flex items-center gap-2.5 mb-6">
+        <span class="w-8 h-8 rounded-lg bg-[#3D1A8C] text-[#FFC21A] font-extrabold flex items-center justify-center">⚡</span>
+        <span class="font-extrabold text-base">Flash<span class="text-[#FF8A1F]">Voucher</span>Hunter</span>
+      </div>
+
+      <div class="bg-white/10 rounded-xl p-3.5 mb-5">
+        <span class="text-[10px] tracking-widest uppercase text-white/60 block">MANAGER ANALYTICS</span>
+        <strong class="text-sm font-extrabold block mt-0.5">Pizza Palazzo</strong>
+        <span class="text-xs text-white/75">All outlets</span>
+      </div>
+
+      <nav class="space-y-1.5">
+        <button
+          type="button"
+          class="manager-shell__nav-btn flex items-center gap-2.5 manager-shell__nav-btn--active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M7 16v-5" /><path d="M12 16V8" /><path d="M17 16v-8" />
+          </svg>
+          Dashboard
+        </button>
+        <button
+          type="button"
+          (click)="scrollToHistory()"
+          class="manager-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M3 6h.01" /><path d="M3 12h.01" /><path d="M3 18h.01" />
+          </svg>
+          Redemption history
+        </button>
+        <button type="button" class="manager-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" />
+          </svg>
+          Campaigns
+        </button>
+        <button type="button" class="manager-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+          </svg>
+          Outlets
+        </button>
+        <button type="button" class="manager-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M4 21v-7" /><path d="M4 10V3" /><path d="M12 21v-9" /><path d="M12 8V3" /><path d="M20 21v-5" /><path d="M20 12V3" /><path d="M2 14h4" /><path d="M10 8h4" /><path d="M18 16h4" />
+          </svg>
+          Settings
+        </button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3 pt-6 border-t border-white/10 mt-6">
+      <span class="w-9 h-9 rounded-full bg-[#FF8A1F] text-white text-xs font-extrabold flex items-center justify-center">HG</span>
+      <div>
+        <div class="text-xs font-bold">Hendra G.</div>
+        <div class="text-[11px] text-white/65">Merchant Manager</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Manager Workspace -->
+  <main class="col-span-1 lg:col-span-9 xl:col-span-10 px-4 sm:px-8 py-5 bg-[#F5F4F9] min-h-screen">
+    <!-- Mobile top bar -->
+    <div class="lg:hidden flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-[#3D1A8C] text-[#FFC21A] font-extrabold flex items-center justify-center">⚡</span>
+        <span class="font-extrabold text-sm text-[#17132B]">Manager Console</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] font-extrabold bg-[#EDE7FA] text-[#3D1A8C] px-2.5 py-1 rounded-full">Pizza Palazzo</span>
+        <span class="w-8 h-8 rounded-full bg-[#FF8A1F] text-white text-[10px] font-extrabold flex items-center justify-center">HG</span>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto space-y-4">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-extrabold text-[#17132B]">Campaign performance</h1>
+          <p class="text-xs text-[#8C87A0] mt-0.5">{{ headerSubtitle() }}</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 bg-[#E7F7EE] text-[#12A150] text-xs font-bold px-3.5 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-[#12A150]"></span> Live data
+          </span>
+          <button
+            type="button"
+            (click)="loadAnalytics()"
+            [disabled]="loading()"
+            class="w-9 h-9 rounded-full border border-[#E8E5F2] bg-white text-[#5E5975] flex items-center justify-center disabled:opacity-50">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Error banner -->
+      <div *ngIf="error()" class="bg-[#FEECEC] text-[#8B1A1A] rounded-2xl p-4 flex items-center justify-between gap-3">
+        <p class="text-xs font-bold">{{ error() }}</p>
+        <button type="button" (click)="loadAnalytics()" class="text-xs font-extrabold text-[#3D1A8C] shrink-0">Retry</button>
+      </div>
+
+      <!-- Loading skeleton -->
+      <ng-container *ngIf="loading()">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div *ngFor="let s of [1, 2, 3, 4, 5]" class="bg-white rounded-[18px] border border-[#E8E5F2] p-4 space-y-3">
+            <div class="manager-skeleton h-3 w-24"></div>
+            <div class="manager-skeleton h-7 w-16"></div>
+            <div class="manager-skeleton h-3 w-28"></div>
+          </div>
+        </div>
+        <div class="manager-skeleton h-44 rounded-[20px]"></div>
+        <div class="manager-skeleton h-56 rounded-[20px]"></div>
+      </ng-container>
+
+      <!-- Content -->
+      <ng-container *ngIf="!loading() && analyticsData(); let data">
+        <p *ngIf="updatedWib()" class="text-[11px] text-[#8C87A0] text-right">
+          Updated {{ updatedWib() }} · GET /api/v1/merchant/analytics
+        </p>
+
+        <!-- KPI cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 tabular-nums">
+          <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+            <div class="flex items-start justify-between">
+              <span class="text-xs text-[#8C87A0]">Total allocated</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /><path d="M13 5v2" /><path d="M13 11v2" /><path d="M13 17v2" />
+              </svg>
+            </div>
+            <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ data.summary.total_allocated }}</div>
+            <span class="text-xs font-semibold text-[#5E5975]">Across {{ data.campaigns.length }} campaigns</span>
+          </div>
+          <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+            <div class="flex items-start justify-between">
+              <span class="text-xs text-[#8C87A0]">Total claimed</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ data.summary.total_claimed }}</div>
+            <span class="text-xs font-bold text-[#3D1A8C]">{{ claimSharePercent(data) }}% of allocation</span>
+          </div>
+          <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+            <div class="flex items-start justify-between">
+              <span class="text-xs text-[#8C87A0]">Total redeemed</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+                <path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="M22 4 12 14.01l-3-3" />
+              </svg>
+            </div>
+            <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ data.summary.total_redeemed }}</div>
+            <span class="text-xs font-bold text-[#12A150]">{{ redeemedSharePercent(data) }}% of claimed</span>
+          </div>
+          <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+            <div class="flex items-start justify-between">
+              <span class="text-xs text-[#8C87A0]">Conversion rate</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+                <path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" />
+              </svg>
+            </div>
+            <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ data.summary.conversion_rate_percent }}%</div>
+            <span class="text-xs font-semibold text-[#5E5975]">Redeemed ÷ claimed</span>
+          </div>
+          <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4 col-span-2 lg:col-span-1">
+            <div class="flex items-start justify-between">
+              <span class="text-xs text-[#8C87A0]">Total bill amount</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+              </svg>
+            </div>
+            <div class="text-2xl font-extrabold text-[#17132B] mt-1">
+              IDR {{ data.summary.total_bill_amount | number: '1.0-0' }}
+            </div>
+            <span class="text-xs font-semibold text-[#5E5975]">From {{ data.summary.total_redeemed }} redemptions</span>
+          </div>
+        </div>
+
+        <!-- Campaign breakdown -->
+        <div class="bg-white rounded-[20px] border border-[#E8E5F2] p-5 overflow-x-auto">
+          <h2 class="text-sm font-extrabold text-[#17132B] mb-4">Campaign breakdown</h2>
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead>
+              <tr class="text-[#8C87A0] border-b border-[#E8E5F2]">
+                <th class="pb-3 font-bold">CAMPAIGN</th>
+                <th class="pb-3 font-bold">STATUS</th>
+                <th class="pb-3 font-bold">CLAIMED / ALLOCATION</th>
+                <th class="pb-3 font-bold">REDEEMED</th>
+                <th class="pb-3 font-bold">CONVERSION</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F1EFF8]">
+              <tr *ngFor="let camp of data.campaigns">
+                <td class="py-3">
+                  <p class="font-bold text-[#17132B]">{{ camp.title }}</p>
+                  <p class="text-[10px] text-[#8C87A0] font-mono">{{ camp.code }}</p>
+                </td>
+                <td class="py-3">
+                  <span
+                    class="text-[10px] font-extrabold px-2.5 py-1 rounded-full"
+                    [ngClass]="{
+                      'bg-[#E7F7EE] text-[#12A150]': campaignStatus(camp) === 'LIVE',
+                      'bg-[#EDE7FA] text-[#3D1A8C]': campaignStatus(camp) === 'UPCOMING',
+                      'bg-[#F5F4F9] text-[#5E5975]': campaignStatus(camp) !== 'LIVE' && campaignStatus(camp) !== 'UPCOMING'
+                    }">
+                    {{ campaignStatus(camp) === 'LIVE' ? 'Live' : (campaignStatus(camp) === 'UPCOMING' ? 'Scheduled' : 'Ended') }}
+                  </span>
+                </td>
+                <td class="py-3 w-[220px]">
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold text-[#5E5975] w-[84px]">{{ camp.claimed_count }} / {{ camp.allocation }}</span>
+                    <div class="flex-1 h-2 bg-[#F5F4F9] rounded-full overflow-hidden">
+                      <div class="h-full bg-[#3D1A8C] rounded-full" [style.width.%]="claimedPct(camp)"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 font-semibold text-[#17132B]">{{ camp.redeemed_count }}</td>
+                <td class="py-3 font-extrabold text-[#17132B]">{{ campaignConversion(camp) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p *ngIf="data.campaigns.length === 0" class="py-6 text-center text-xs text-[#8C87A0]">
+            No campaigns found for this merchant.
+          </p>
+        </div>
+
+        <!-- Redemption history across outlets -->
+        <div #historyAnchor class="bg-white rounded-[20px] border border-[#E8E5F2] p-5 overflow-x-auto">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-extrabold text-[#17132B]">Redemption history · All outlets</h2>
+            <span class="text-[11px] font-bold text-[#8C87A0] tabular-nums">
+              {{ totalHistoryCount() }} today
+            </span>
+          </div>
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead>
+              <tr class="text-[#8C87A0] border-b border-[#E8E5F2]">
+                <th class="pb-3 font-bold">TIME</th>
+                <th class="pb-3 font-bold">VOUCHER</th>
+                <th class="pb-3 font-bold">CUSTOMER</th>
+                <th class="pb-3 font-bold">OUTLET</th>
+                <th class="pb-3 font-bold">BILL AMOUNT</th>
+                <th class="pb-3 font-bold">RESULT</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#F1EFF8]">
+              <tr *ngFor="let row of recentHistory()">
+                <td class="py-2.5 font-semibold text-[#5E5975]">{{ row.time }}</td>
+                <td class="py-2.5 font-mono font-bold text-[#17132B]">{{ row.voucherCode }}</td>
+                <td class="py-2.5 font-semibold text-[#17132B]">{{ row.customerName }}</td>
+                <td class="py-2.5 font-semibold text-[#5E5975]">{{ row.outlet }}</td>
+                <td class="py-2.5 font-semibold text-[#17132B]">
+                  {{ row.billAmount ? ('IDR ' + (row.billAmount | number: '1.0-0')) : '—' }}
+                </td>
+                <td class="py-2.5">
+                  <span
+                    class="text-[10px] font-extrabold px-2.5 py-1 rounded-full"
+                    [ngClass]="{
+                      'bg-[#EDE7FA] text-[#3D1A8C]': row.result === 'REDEEMED',
+                      'bg-[#FEECEC] text-[#DC2626]': row.result !== 'REDEEMED'
+                    }">
+                    {{ row.result }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-[#8C87A0] mt-4">
+            Showing latest {{ recentHistory().length }} of {{ totalHistoryCount() }} redemptions across all Pizza Palazzo outlets.
+          </p>
+        </div>
+      </ng-container>
+    </div>
+  </main>
+</div>

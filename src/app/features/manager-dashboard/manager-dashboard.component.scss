@@ -1,0 +1,41 @@
+.manager-shell {
+  min-height: 100vh;
+
+  &__sidebar {
+    background: var(--fvh-purple-night);
+    color: #ffffff;
+  }
+
+  &__nav-btn {
+    width: 100%;
+    text-align: left;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+    transition: all 0.15s ease;
+
+    &--active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--fvh-yellow);
+      font-weight: 700;
+    }
+  }
+}
+
+.manager-skeleton {
+  background: #e8e5f2;
+  border-radius: 8px;
+  animation: manager-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes manager-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}

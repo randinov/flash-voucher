@@ -1,4 +1,8 @@
-export type UserRole = 'CUSTOMER' | 'MERCHANT_CASHIER' | 'MERCHANT_MANAGER' | 'PLATFORM_OPERATOR';
+export type UserRole =
+  | 'CUSTOMER'
+  | 'MERCHANT_CASHIER'
+  | 'MERCHANT_MANAGER'
+  | 'PLATFORM_OPERATOR';
 
 export interface AuthUser {
   id: string;

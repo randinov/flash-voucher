@@ -41,7 +41,14 @@ export class LoginComponent {
     this.loading.set(true);
     try {
       const session = await login();
-      this.store.setRole(session.user.role === 'CUSTOMER' ? 'customer' : 'merchant');
+      if (session.user.role === 'CUSTOMER') {
+        this.store.setRole('customer');
+      } else if (session.user.role === 'MERCHANT_MANAGER') {
+        this.store.role.set('merchant');
+        this.store.navigate('manager-dashboard');
+      } else {
+        this.store.setRole('merchant');
+      }
     } catch {
       this.error.set('Username atau password salah.');
     } finally {

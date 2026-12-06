@@ -8,9 +8,11 @@ export type ActiveScreen =
   | 'qr'
   | 'missions'
   | 'merchant-redeem'
-  | 'merchant-dashboard';
+  | 'merchant-dashboard'
+  | 'manager-dashboard';
 
 export type CampaignStatus = 'LIVE' | 'UPCOMING' | 'ENDED';
+export type CampaignStatusFilter = 'ALL' | 'LIVE' | 'UPCOMING';
 export type VoucherStatus = 'ACTIVE' | 'REDEEMED' | 'EXPIRED';
 export type ArtworkType =
   | 'pizza'
@@ -58,6 +60,7 @@ export interface Campaign {
 }
 
 export interface ClaimedVoucher {
+  id: string;
   code: string;
   campaignId: string;
   customerId: string;
@@ -72,7 +75,9 @@ export interface RedemptionLog {
   id: string;
   time: string;
   voucherCode: string;
+  campaignId: string;
   customerName: string;
+  outlet: string;
   billAmount: number | null;
   result: 'REDEEMED' | 'ALREADY USED' | 'BELOW MIN.';
 }

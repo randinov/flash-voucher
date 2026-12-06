@@ -57,7 +57,7 @@
         <p class="text-xs font-extrabold text-[#17132B]">Today's Redemptions</p>
         <button type="button" (click)="showHistory = false" class="text-[11px] font-extrabold text-[#3D1A8C]">Back</button>
       </div>
-      <div *ngFor="let row of store.redemptionLogs()" class="bg-[#F5F4F9] rounded-xl p-2.5 flex items-center justify-between text-[11px]">
+      <div *ngFor="let row of store.redemptionLogs().slice(0, 12)" class="bg-[#F5F4F9] rounded-xl p-2.5 flex items-center justify-between text-[11px]">
         <div>
           <p class="font-mono font-bold text-[#17132B]">{{ row.voucherCode }}</p>
           <p class="text-[10px] text-[#8C87A0]">{{ row.time }} · {{ row.customerName }} · {{ row.billAmount ? ('IDR ' + (row.billAmount | number:'1.0-0')) : '—' }}</p>
@@ -178,9 +178,9 @@
 </div>
 
 <!-- Desktop Merchant Console -->
-<div class="hidden md:block merchant-shell grid grid-cols-1 lg:grid-cols-12">
+<div class="hidden md:grid merchant-shell grid-cols-1 lg:grid-cols-12">
   <!-- Left Dark Purple Console Sidebar -->
-  <aside class="merchant-shell__sidebar lg:col-span-3 xl:col-span-2 p-5 flex flex-col justify-between">
+  <aside class="merchant-shell__sidebar lg:col-span-3 xl:col-span-2 px-4 py-5 flex flex-col justify-between">
     <div>
       <div class="flex items-center gap-2.5 mb-6">
         <span class="w-8 h-8 rounded-lg bg-[#3D1A8C] text-[#FFC21A] font-extrabold flex items-center justify-center">⚡</span>
@@ -197,16 +197,47 @@
         <button
           type="button"
           (click)="store.navigate('merchant-redeem')"
-          class="merchant-shell__nav-btn"
+          class="merchant-shell__nav-btn flex items-center gap-2.5"
           [class.merchant-shell__nav-btn--active]="store.activeScreen() === 'merchant-redeem'">
-          ⛶ Redeem voucher
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M3 12h18" />
+          </svg>
+          Redeem voucher
+        </button>
+        <!-- TODO: dedicated screens for the four nav items below; reference design shows them in the sidebar -->
+        <button type="button" class="merchant-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M3 6h.01" /><path d="M3 12h.01" /><path d="M3 18h.01" />
+          </svg>
+          Redemption history
         </button>
         <button
           type="button"
           (click)="store.navigate('merchant-dashboard')"
-          class="merchant-shell__nav-btn"
+          class="merchant-shell__nav-btn flex items-center gap-2.5"
           [class.merchant-shell__nav-btn--active]="store.activeScreen() === 'merchant-dashboard'">
-          📊 Dashboard
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M7 16v-5" /><path d="M12 16V8" /><path d="M17 16v-8" />
+          </svg>
+          Dashboard
+        </button>
+        <button type="button" class="merchant-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" />
+          </svg>
+          Campaigns
+        </button>
+        <button type="button" class="merchant-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+          </svg>
+          Outlets
+        </button>
+        <button type="button" class="merchant-shell__nav-btn flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="h-4 w-4 shrink-0">
+            <path d="M4 21v-7" /><path d="M4 10V3" /><path d="M12 21v-9" /><path d="M12 8V3" /><path d="M20 21v-5" /><path d="M20 12V3" /><path d="M2 14h4" /><path d="M10 8h4" /><path d="M18 16h4" />
+          </svg>
+          Settings
         </button>
       </nav>
     </div>
@@ -221,30 +252,37 @@
   </aside>
 
   <!-- Main Merchant Workspace -->
-  <main class="lg:col-span-9 xl:col-span-10 p-5 sm:p-8 bg-[#F5F4F9]">
+  <main class="lg:col-span-9 xl:col-span-10 px-8 py-5 bg-[#F5F4F9]">
     <!-- A5 Redeem Voucher Screen -->
-    <div *ngIf="store.activeScreen() === 'merchant-redeem'" class="max-w-5xl mx-auto space-y-6">
+    <div *ngIf="store.activeScreen() === 'merchant-redeem'" class="max-w-5xl mx-auto space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-extrabold text-[#17132B]">Redeem voucher</h1>
+          <h1 class="text-xl font-extrabold text-[#17132B]">Redeem voucher</h1>
           <p class="text-xs text-[#8C87A0] mt-0.5">Scan the customer's QR code or enter the voucher code manually</p>
         </div>
-        <span class="inline-flex items-center gap-1.5 bg-[#E7F7EE] text-[#12A150] text-xs font-bold px-3.5 py-1.5 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-[#12A150]"></span> Terminal online
-        </span>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 bg-[#E7F7EE] text-[#12A150] text-xs font-bold px-3.5 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-[#12A150]"></span> Terminal online
+          </span>
+          <button type="button" class="w-9 h-9 rounded-full border border-[#E8E5F2] bg-white text-[#5E5975] flex items-center justify-center">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
         <!-- Step 1: Scan or Enter Code -->
-        <div class="md:col-span-5 bg-white rounded-[20px] border border-[#E8E5F2] p-5 space-y-4">
+        <div class="md:col-span-5 bg-white rounded-[20px] border border-[#E8E5F2] p-4 space-y-2">
           <h2 class="text-sm font-extrabold text-[#17132B]">1 · Scan or enter code</h2>
 
           <div class="scanner-box">
             <div class="scanner-box__reticle">
               <div class="scanner-box__laser"></div>
             </div>
-            <span class="text-[11px] text-white/70 mt-3">Point the camera at the voucher QR code</span>
           </div>
+          <p class="text-[11px] text-[#8C87A0] text-center -mt-1">Point the camera at the voucher QR code</p>
 
           <div class="flex items-center gap-2">
             <input
@@ -263,30 +301,30 @@
 
         <!-- Step 2: Validation Result & Confirmation -->
         <div
-          class="md:col-span-7 bg-white rounded-[20px] border-2 p-5 space-y-4"
+          class="md:col-span-7 bg-white rounded-[20px] border-2 p-4 space-y-3"
           [class.border-[#12A150]]="validationState.valid"
           [class.border-[#DC2626]]="!validationState.valid">
           <div
-            class="rounded-xl p-3.5 flex items-center gap-3"
+            class="rounded-xl px-3 py-2 flex items-center gap-2.5"
             [class.bg-[#E7F7EE]]="validationState.valid"
             [class.bg-[#FEECEC]]="!validationState.valid">
             <span
-              class="w-7 h-7 rounded-full text-white text-xs font-extrabold flex items-center justify-center"
+              class="w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center"
               [class.bg-[#12A150]]="validationState.valid"
               [class.bg-[#DC2626]]="!validationState.valid">
               {{ validationState.valid ? '✓' : '!' }}
             </span>
             <div>
-              <div class="text-sm font-extrabold" [class.text-[#12A150]]="validationState.valid" [class.text-[#DC2626]]="!validationState.valid">
+              <div class="text-sm font-extrabold leading-tight" [class.text-[#12A150]]="validationState.valid" [class.text-[#DC2626]]="!validationState.valid">
                 {{ validationState.valid ? 'Voucher is valid' : 'Voucher cannot be redeemed' }}
               </div>
-              <div class="text-xs text-[#5E5975]">
+              <div class="text-[11px] text-[#5E5975]">
                 {{ validationState.valid ? 'Verified 12:41:03 WIB · Not previously redeemed' : validationState.reason }}
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 text-xs" *ngIf="validationState.campaign">
+          <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs" *ngIf="validationState.campaign">
             <div>
               <span class="text-[#8C87A0] block">Campaign</span>
               <strong class="text-sm font-extrabold text-[#17132B]">{{ validationState.campaign.title }}</strong>
@@ -305,14 +343,17 @@
                 IDR {{ validationState.campaign.minTransaction | number:'1.0-0' }}
               </strong>
             </div>
-          </div>
-
-          <div>
-            <label class="text-xs text-[#8C87A0] block mb-1.5">Bill amount (before discount) · IDR</label>
-            <input
-              type="number"
-              [(ngModel)]="billAmount"
-              class="w-full border border-[#DDD4F7] rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-[#17132B] tabular-nums outline-none focus:border-[#3D1A8C]" />
+            <div>
+              <span class="text-[#8C87A0] block">Expires</span>
+              <strong class="text-sm font-extrabold text-[#17132B]">{{ validationState.voucher?.expiresAt }}</strong>
+            </div>
+            <div>
+              <label class="text-[#8C87A0] block mb-1.5">Bill amount (before discount)</label>
+              <input
+                type="number"
+                [(ngModel)]="billAmount"
+                class="w-full border border-[#DDD4F7] rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-[#17132B] tabular-nums outline-none focus:border-[#3D1A8C]" />
+            </div>
           </div>
 
           <div *ngIf="posFeedback" class="text-xs font-bold px-3.5 py-2.5 rounded-xl bg-[#F5F4F9] text-[#17132B]">
@@ -323,13 +364,13 @@
             <button
               type="button"
               (click)="onConfirmRedemption()"
-              class="flex-1 bg-[#12A150] hover:bg-[#0E8A43] text-white text-xs font-extrabold py-3.5 rounded-xl transition">
+              class="flex-1 bg-[#12A150] hover:bg-[#0E8A43] text-white text-xs font-extrabold py-2.5 rounded-xl transition">
               ✓ Confirm redemption
             </button>
             <button
               type="button"
               (click)="posFeedback = ''"
-              class="px-5 py-3.5 border border-[#E8E5F2] rounded-xl text-xs font-bold text-[#5E5975]">
+              class="px-5 py-2.5 border border-[#E8E5F2] rounded-xl text-xs font-bold text-[#5E5975]">
               Cancel
             </button>
           </div>
@@ -338,7 +379,10 @@
 
       <!-- Redemption History Table -->
       <div class="bg-white rounded-[20px] border border-[#E8E5F2] p-5 overflow-x-auto">
-        <h2 class="text-sm font-extrabold text-[#17132B] mb-4">Redemption history · Today</h2>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-extrabold text-[#17132B]">Redemption history · Today</h2>
+          <button type="button" (click)="showHistory = true" class="text-xs font-bold text-[#3D1A8C]">View all →</button>
+        </div>
         <table class="w-full text-left text-xs tabular-nums">
           <thead>
             <tr class="text-[#8C87A0] border-b border-[#E8E5F2]">
@@ -350,14 +394,14 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-[#F1EFF8]">
-            <tr *ngFor="let row of store.redemptionLogs()">
-              <td class="py-3 font-semibold text-[#5E5975]">{{ row.time }}</td>
-              <td class="py-3 font-mono font-bold text-[#17132B]">{{ row.voucherCode }}</td>
-              <td class="py-3 font-semibold text-[#17132B]">{{ row.customerName }}</td>
-              <td class="py-3 font-semibold text-[#17132B]">
+            <tr *ngFor="let row of store.redemptionLogs().slice(0, 8)">
+              <td class="py-2.5 font-semibold text-[#5E5975]">{{ row.time }}</td>
+              <td class="py-2.5 font-mono font-bold text-[#17132B]">{{ row.voucherCode }}</td>
+              <td class="py-2.5 font-semibold text-[#17132B]">{{ row.customerName }}</td>
+              <td class="py-2.5 font-semibold text-[#17132B]">
                 {{ row.billAmount ? ('IDR ' + (row.billAmount | number:'1.0-0')) : '—' }}
               </td>
-              <td class="py-3">
+              <td class="py-2.5">
                 <span
                   class="text-[10px] font-extrabold px-2.5 py-1 rounded-full"
                   [ngClass]="{
@@ -374,64 +418,207 @@
     </div>
 
     <!-- A6 Campaign Performance Dashboard -->
-    <div *ngIf="store.activeScreen() === 'merchant-dashboard'" class="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 class="text-2xl font-extrabold text-[#17132B]">Campaign performance</h1>
-        <p class="text-xs text-[#8C87A0] mt-0.5">Lunch Rush – Pizza 50% · Senayan City · Today, 12:00–12:15 WIB</p>
+    <div *ngIf="store.activeScreen() === 'merchant-dashboard'" class="max-w-5xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-extrabold text-[#17132B]">Campaign performance</h1>
+          <p class="text-xs text-[#8C87A0] mt-0.5">Lunch Rush – Pizza 50% · Senayan City · Today, 12:00–12:15 WIB</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 bg-[#E7F7EE] text-[#12A150] text-xs font-bold px-3.5 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-[#12A150]"></span> Terminal online
+          </span>
+          <button type="button" class="w-9 h-9 rounded-full border border-[#E8E5F2] bg-white text-[#5E5975] flex items-center justify-center">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
-        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
-          <span class="text-xs text-[#8C87A0]">Allocated vouchers</span>
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+          <div class="flex items-start justify-between">
+            <span class="text-xs text-[#8C87A0]">Allocated vouchers</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /><path d="M13 5v2" /><path d="M13 11v2" /><path d="M13 17v2" />
+            </svg>
+          </div>
           <div class="text-2xl font-extrabold text-[#17132B] mt-1">100</div>
           <span class="text-xs font-semibold text-[#5E5975]">Sold out in 4m 12s</span>
         </div>
-        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
-          <span class="text-xs text-[#8C87A0]">Total claimed</span>
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+          <div class="flex items-start justify-between">
+            <span class="text-xs text-[#8C87A0]">Total claimed</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
           <div class="text-2xl font-extrabold text-[#17132B] mt-1">100</div>
           <span class="text-xs font-bold text-[#12A150]">100% of allocation</span>
         </div>
-        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
-          <span class="text-xs text-[#8C87A0]">Total redeemed</span>
-          <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ store.redeemedCountTotal() }}</div>
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+          <div class="flex items-start justify-between">
+            <span class="text-xs text-[#8C87A0]">Total redeemed</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+              <path d="M21.8 10A10 10 0 1 1 17 3.34" /><path d="M22 4 12 14.01l-3-3" />
+            </svg>
+          </div>
+          <div class="text-2xl font-extrabold text-[#17132B] mt-1">64</div>
           <span class="text-xs font-bold text-[#12A150]">+9 in last hour</span>
         </div>
-        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-5">
-          <span class="text-xs text-[#8C87A0]">Redemption conversion</span>
-          <div class="text-2xl font-extrabold text-[#17132B] mt-1">{{ store.redeemedCountTotal() }}%</div>
+        <div class="bg-white rounded-[18px] border border-[#E8E5F2] p-4">
+          <div class="flex items-start justify-between">
+            <span class="text-xs text-[#8C87A0]">Redemption conversion</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[#B9AEE0]">
+              <path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" />
+            </svg>
+          </div>
+          <div class="text-2xl font-extrabold text-[#17132B] mt-1">64%</div>
           <span class="text-xs font-bold text-[#12A150]">vs. 58% merchant average</span>
         </div>
       </div>
 
-      <div class="bg-white rounded-[20px] border border-[#E8E5F2] p-6">
-        <h2 class="text-sm font-extrabold text-[#17132B] mb-4">Claim-to-redemption funnel</h2>
-        <div class="space-y-4 text-xs tabular-nums">
-          <div>
-            <div class="flex justify-between font-bold mb-1">
-              <span>Voucher page views</span>
-              <span>4,820</span>
-            </div>
-            <div class="h-3.5 bg-[#EDE7FA] rounded-lg"></div>
-          </div>
-          <div>
-            <div class="flex justify-between font-bold mb-1">
-              <span>Vouchers claimed</span>
-              <span>100</span>
-            </div>
-            <div class="h-3.5 bg-[#F5F4F9] rounded-lg overflow-hidden">
-              <div class="h-full bg-[#3D1A8C] w-1/3 rounded-lg"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Redemptions by hour -->
+        <div class="lg:col-span-2 bg-white rounded-[20px] border border-[#E8E5F2] p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-extrabold text-[#17132B]">Redemptions by hour</h2>
+            <div class="flex items-center gap-3 text-[10px] font-bold text-[#8C87A0]">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-[#3D1A8C]"></span> Per hour</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-0.5 bg-[#FF8A1F]"></span> Cumulative</span>
             </div>
           </div>
-          <div>
-            <div class="flex justify-between font-bold mb-1">
-              <span>Vouchers redeemed</span>
-              <span>{{ store.redeemedCountTotal() }}</span>
+
+          <div class="relative h-32">
+            <!-- cumulative line -->
+            <svg viewBox="0 0 300 120" preserveAspectRatio="none" class="absolute inset-x-0 top-0 h-2/3 w-full">
+              <polyline
+                points="15,100 50,62 85,40 120,28 155,21 190,16 225,12 260,9 288,7"
+                fill="none" stroke="#FF8A1F" stroke-width="2" vector-effect="non-scaling-stroke" />
+              <circle cx="288" cy="7" r="3.5" fill="#FF8A1F" vector-effect="non-scaling-stroke" />
+            </svg>
+            <span class="absolute right-0 top-0 -translate-y-1/2 bg-[#FFF4E6] text-[#FF8A1F] text-[10px] font-extrabold px-2 py-0.5 rounded-full">64 total</span>
+
+            <!-- bars with values -->
+            <div class="absolute inset-x-0 bottom-6 top-4 flex items-end justify-between gap-2 px-1">
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">21</span>
+                <div class="w-full flex-1 bg-[#3D1A8C] rounded-t-md" style="max-height: 100%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">14</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 67%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">6</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 29%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">3</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 14%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">2</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 10%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">3</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 14%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">2</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 10%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">2</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 10%"></div>
+              </div>
+              <div class="flex h-full w-6 flex-col items-center justify-end gap-1">
+                <span class="text-[10px] font-bold text-[#5E5975]">1</span>
+                <div class="w-full bg-[#3D1A8C] rounded-t-md" style="height: 5%"></div>
+              </div>
             </div>
-            <div class="h-3.5 bg-[#F5F4F9] rounded-lg overflow-hidden">
-              <div class="h-full bg-[#2A0F66] w-1/5 rounded-lg"></div>
+            <div class="absolute inset-x-0 bottom-0 flex justify-between gap-2 px-1 text-[10px] font-semibold text-[#8C87A0]">
+              <span>12:00</span><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span><span>18:00</span><span>19:00</span><span>20:00</span><span>21:00</span>
             </div>
           </div>
         </div>
+
+        <!-- Claim-to-redemption funnel -->
+        <div class="bg-white rounded-[20px] border border-[#E8E5F2] p-5 flex flex-col">
+          <h2 class="text-sm font-extrabold text-[#17132B] mb-4">Claim-to-redemption funnel</h2>
+          <div class="space-y-4 text-xs tabular-nums">
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span>Voucher page views</span>
+                <span>4,820</span>
+              </div>
+              <div class="h-3.5 bg-[#EDE7FA] rounded-lg"></div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span>Vouchers claimed</span>
+                <span>100</span>
+              </div>
+              <div class="h-3.5 bg-[#F5F4F9] rounded-lg overflow-hidden">
+                <div class="h-full bg-[#3D1A8C] w-1/3 rounded-lg"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold mb-1">
+                <span>Vouchers redeemed</span>
+                <span>64</span>
+              </div>
+              <div class="h-3.5 bg-[#F5F4F9] rounded-lg overflow-hidden">
+                <div class="h-full bg-[#2A0F66] w-1/5 rounded-lg"></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#8C87A0] mt-auto pt-4 leading-relaxed">
+            28 claimed vouchers not yet redeemed · expire 23:59 WIB
+          </p>
+        </div>
+      </div>
+
+      <!-- Campaign overview -->
+      <div class="bg-white rounded-[20px] border border-[#E8E5F2] p-5 overflow-x-auto">
+        <h2 class="text-sm font-extrabold text-[#17132B] mb-4">Campaign overview</h2>
+        <!-- TODO: bind to real campaign data when merchant campaign management exists; rows mirror the approved mock -->
+        <table class="w-full text-left text-xs tabular-nums">
+          <thead>
+            <tr class="text-[#8C87A0] border-b border-[#E8E5F2]">
+              <th class="pb-3 font-bold">CAMPAIGN</th>
+              <th class="pb-3 font-bold">STATUS</th>
+              <th class="pb-3 font-bold">CLAIMED / ALLOCATION</th>
+              <th class="pb-3 font-bold">REDEEMED</th>
+              <th class="pb-3 font-bold">CONVERSION</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#F1EFF8]">
+            <tr>
+              <td class="py-3 font-bold text-[#17132B]">Lunch Rush – Pizza 50%</td>
+              <td class="py-3"><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#F5F4F9] text-[#5E5975]">Ended</span></td>
+              <td class="py-3 font-semibold text-[#5E5975]">100 / 100</td>
+              <td class="py-3 font-semibold text-[#17132B]">64</td>
+              <td class="py-3 font-extrabold text-[#17132B]">64%</td>
+            </tr>
+            <tr>
+              <td class="py-3 font-bold text-[#17132B]">Dinner Duo – Free Dessert</td>
+              <td class="py-3"><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#EDE7FA] text-[#3D1A8C]">Scheduled</span></td>
+              <td class="py-3 font-semibold text-[#5E5975]">0 / 80</td>
+              <td class="py-3 font-semibold text-[#8C87A0]">—</td>
+              <td class="py-3 font-semibold text-[#8C87A0]">—</td>
+            </tr>
+            <tr>
+              <td class="py-3 font-bold text-[#17132B]">Weekend Family Feast 30%</td>
+              <td class="py-3"><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#E7F7EE] text-[#12A150]">Live</span></td>
+              <td class="py-3 font-semibold text-[#5E5975]">112 / 200</td>
+              <td class="py-3 font-semibold text-[#17132B]">58</td>
+              <td class="py-3 font-extrabold text-[#17132B]">52%</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </main>

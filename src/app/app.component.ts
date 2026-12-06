@@ -14,7 +14,7 @@ import { ActiveScreen, UserRole } from './types/voucher.types';
 })
 export class AppComponent implements OnInit {
   readonly store = inject(VoucherStoreService);
-  router = inject(Router);
+  readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
@@ -28,16 +28,22 @@ export class AppComponent implements OnInit {
 
   private syncFromUrl(url: string): void {
     const segments = url.split('?')[0].split('/').filter(Boolean);
-    const role: UserRole = segments[0] === 'merchant' ? 'merchant' : 'customer';
+    const first = segments[0];
+    const role: UserRole =
+      first === 'merchant' || first === 'manager' ? 'merchant' : 'customer';
     this.store.role.set(role);
     this.store.activeScreen.set(this.screenFromSegments(segments));
   }
 
   private screenFromSegments(segments: string[]): ActiveScreen {
-    if (segments[0] === 'merchant') {
+    const first = segments[0];
+    if (first === 'manager') {
+      return 'manager-dashboard';
+    }
+    if (first === 'merchant') {
       return segments[1] === 'dashboard' ? 'merchant-dashboard' : 'merchant-redeem';
     }
-    switch (segments[0]) {
+    switch (first) {
       case 'discover':
         return 'discover';
       case 'detail':

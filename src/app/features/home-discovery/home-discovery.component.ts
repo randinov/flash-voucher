@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { CampaignArtworkComponent } from '../../shared/components/campaign-artwork/campaign-artwork.component';
 import { VoucherCardComponent } from '../../shared/components/voucher-card/voucher-card.component';
+import { ClaimsPort } from '../claims/application/claims.port';
+import { ClaimApiError } from '../claims/domain/claim.types';
 import { Campaign } from '../../types/voucher.types';
 
 type ToastTone = 'purple' | 'orange' | 'success';
@@ -23,10 +25,12 @@ interface MobileToast {
 })
 export class HomeDiscoveryComponent {
   readonly store = inject(VoucherStoreService);
+  private readonly claims = inject(ClaimsPort);
   readonly categories = ['All', 'Food & Drink', 'Coffee & Tea', 'Fashion', 'Beauty'];
   readonly locations = ['Jakarta Selatan', 'Senayan City', 'Grand Indonesia', 'PIK Avenue'];
   alertsEnabled = false;
   readonly toast = signal<MobileToast | null>(null);
+  readonly claimingFeatured = signal(false);
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   get liveDeals() {
@@ -85,11 +89,22 @@ export class HomeDiscoveryComponent {
     this.showToast('Location Updated', `Browsing active flash drops in ${next}`, 'purple');
   }
 
-  claimFeaturedNow(): void {
+  async claimFeaturedNow(): Promise<void> {
     const featured = this.store.featuredCampaign();
-    if (!featured) return;
-    const res = this.store.claimVoucher(featured.id);
-    this.showToast(res.ok ? 'Voucher Claimed' : 'Flash Voucher', res.message, res.ok ? 'success' : 'orange');
+    if (!featured || this.claimingFeatured()) return;
+    this.claimingFeatured.set(true);
+    try {
+      const voucher = await this.claims.claimCampaignVoucher(featured.id);
+      this.showToast('Voucher Claimed', `Code ${voucher.code} added to My Vouchers.`, 'success');
+    } catch (err) {
+      if (err instanceof ClaimApiError) {
+        this.showToast('Flash Voucher', err.message, 'orange');
+      } else {
+        this.showToast('Flash Voucher', 'Something went wrong while claiming.', 'orange');
+      }
+    } finally {
+      this.claimingFeatured.set(false);
+    }
   }
 
   showToast(title: string, message: string, tone: ToastTone = 'purple'): void {

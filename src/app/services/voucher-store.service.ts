@@ -10,6 +10,7 @@ import {
 import {
   ActiveScreen,
   Campaign,
+  CampaignStatusFilter,
   ClaimedVoucher,
   Merchant,
   MissionItem,
@@ -26,6 +27,7 @@ export class VoucherStoreService {
   readonly selectedLocation = signal<string>('Jakarta Selatan');
   readonly searchQuery = signal<string>('');
   readonly selectedCategory = signal<string>('All');
+  readonly statusFilter = signal<CampaignStatusFilter>('ALL');
   readonly selectedMerchantIds = signal<string[]>([]);
   readonly radiusFilter = signal<'5km' | '10km'>('5km');
   readonly sortBy = signal<'ending' | 'discount' | 'remaining'>('ending');
@@ -86,6 +88,7 @@ export class VoucherStoreService {
   readonly filteredCampaigns = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const cat = this.selectedCategory();
+    const status = this.statusFilter();
     const merchantIds = this.selectedMerchantIds();
     const sort = this.sortBy();
 
@@ -93,26 +96,20 @@ export class VoucherStoreService {
       .filter((camp) => {
         const merchant = this.getMerchant(camp.merchantId);
         const matchesCat = cat === 'All' || camp.category === cat;
+        const matchesStatus = status === 'ALL' || camp.status === status;
         const matchesMerchant =
           merchantIds.length === 0 || merchantIds.includes(camp.merchantId);
         const matchesQuery =
           !query ||
           camp.title.toLowerCase().includes(query) ||
           (merchant?.name.toLowerCase().includes(query) ?? false);
-        return matchesCat && matchesMerchant && matchesQuery;
+        return matchesCat && matchesStatus && matchesMerchant && matchesQuery;
       })
       .sort((a, b) => {
         if (sort === 'remaining') return a.remaining - b.remaining;
         if (sort === 'discount') return b.badgeLabel.localeCompare(a.badgeLabel);
         return a.id.localeCompare(b.id);
       });
-  });
-
-  readonly redeemedCountTotal = computed(() => {
-    const extraRedeemed = this.redemptionLogs().filter(
-      (l) => l.result === 'REDEEMED' && !['R-01', 'R-02'].includes(l.id)
-    ).length;
-    return 64 + extraRedeemed;
   });
 
   getMerchant(merchantId: string): Merchant | undefined {
@@ -148,6 +145,8 @@ export class VoucherStoreService {
         return '/merchant';
       case 'merchant-dashboard':
         return '/merchant/dashboard';
+      case 'manager-dashboard':
+        return '/manager/dashboard';
       default:
         return '/';
     }
@@ -174,55 +173,8 @@ export class VoucherStoreService {
   resetFilters(): void {
     this.selectedCategory.set('All');
     this.selectedMerchantIds.set([]);
+    this.statusFilter.set('ALL');
     this.searchQuery.set('');
-  }
-
-  claimVoucher(campaignId: string): { ok: boolean; message: string; code?: string } {
-    const campaign = this.getCampaign(campaignId);
-    if (!campaign) return { ok: false, message: 'Campaign not found.' };
-    if (campaign.status !== 'LIVE') {
-      return { ok: false, message: 'This flash campaign has not opened yet.' };
-    }
-    if (campaign.remaining <= 0) {
-      return { ok: false, message: 'All vouchers in this allocation have been claimed.' };
-    }
-
-    const existing = this.vouchers().find(
-      (v) => v.campaignId === campaignId && v.status === 'ACTIVE'
-    );
-    if (existing) {
-      this.selectedVoucherCode.set(existing.code);
-      return {
-        ok: true,
-        message: 'You already hold an active voucher for this campaign.',
-        code: existing.code,
-      };
-    }
-
-    const merchant = this.getMerchant(campaign.merchantId);
-    const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const newCode = `${merchant?.code ?? 'FV'}-FLSH-${randomPart}-9X2A`;
-
-    this.campaigns.update((items) =>
-      items.map((item) =>
-        item.id === campaignId ? { ...item, remaining: item.remaining - 1 } : item
-      )
-    );
-
-    const claimed: ClaimedVoucher = {
-      code: newCode,
-      campaignId,
-      customerId: 'U-2001',
-      customerName: 'Rani W.',
-      claimedAt: 'Just now · WIB',
-      status: 'ACTIVE',
-      expiresAt: 'Today 23:59 WIB',
-    };
-
-    this.vouchers.update((list) => [claimed, ...list]);
-    this.selectedVoucherCode.set(newCode);
-    this.loyaltyPoints.update((pts) => pts + 20);
-    return { ok: true, message: 'Voucher claimed! Added to My Vouchers.', code: newCode };
   }
 
   validateVoucherCode(rawCode: string): {
@@ -258,7 +210,9 @@ export class VoucherStoreService {
             id: `R-${Date.now()}`,
             time: timeStr,
             voucherCode: check.voucher!.code,
+            campaignId: check.voucher!.campaignId,
             customerName: check.voucher!.customerName,
+            outlet: 'Senayan City',
             billAmount: null,
             result: 'ALREADY USED',
           },
@@ -274,7 +228,9 @@ export class VoucherStoreService {
           id: `R-${Date.now()}`,
           time: timeStr,
           voucherCode: check.voucher!.code,
+          campaignId: check.voucher!.campaignId,
           customerName: check.voucher!.customerName,
+          outlet: 'Senayan City',
           billAmount,
           result: 'BELOW MIN.',
         },
@@ -299,7 +255,9 @@ export class VoucherStoreService {
         id: `R-${Date.now()}`,
         time: timeStr,
         voucherCode: check.voucher!.code,
+        campaignId: check.voucher!.campaignId,
         customerName: check.voucher!.customerName,
+        outlet: 'Senayan City',
         billAmount,
         result: 'REDEEMED',
       },
