@@ -97,9 +97,9 @@ export class InMemoryClaimsAdapter extends ClaimsPort {
         campaignId,
         customerId: 'U-2001',
         customerName: 'Rani W.',
-        claimedAt: formatWibTime(claimedAt),
+        claimedAt,
         status: 'ACTIVE',
-        expiresAt: 'Today 23:59 WIB',
+        expiresAt,
       },
       ...list,
     ]);

@@ -35,8 +35,8 @@ await page.goto(`${BASE}/discover`, { waitUntil: 'networkidle' });
 check('GET /discover stays', url() === '/discover', url());
 check('catalog sidebar renders', await page.locator('h3', { hasText: 'Merchant' }).count() > 0);
 
-await page.goto(`${BASE}/detail/C-1003`, { waitUntil: 'networkidle' });
-check('GET /detail/C-1003 stays', url() === '/detail/C-1003', url());
+await page.goto(`${BASE}/detail/550e8400-e29b-41d4-a716-446655440203`, { waitUntil: 'networkidle' });
+check('GET /detail/550e8400-e29b-41d4-a716-446655440203 stays', url() === '/detail/550e8400-e29b-41d4-a716-446655440203', url());
 check('detail shows campaign C-1003', await page.getByText('Omakase Set – 30% Off').count() > 0);
 
 await page.goto(`${BASE}/detail/C-9999`, { waitUntil: 'networkidle' });
@@ -46,9 +46,9 @@ await page.goto(`${BASE}/wallet`, { waitUntil: 'networkidle' });
 check('GET /wallet stays', url() === '/wallet', url());
 check('wallet heading renders', await page.locator('h1', { hasText: 'My Vouchers' }).count() > 0);
 
-await page.goto(`${BASE}/voucher/PZ-LR50-8F3K-2Q9X`, { waitUntil: 'networkidle' });
-check('GET /voucher/:code stays', url() === '/voucher/PZ-LR50-8F3K-2Q9X', url());
-check('QR screen shows code', await page.getByText('PZ-LR50-8F3K-2Q9X').count() > 0);
+await page.goto(`${BASE}/voucher/KS-LAT1-3Z7P-9R2W`, { waitUntil: 'networkidle' });
+check('GET /voucher/:code stays', url() === '/voucher/KS-LAT1-3Z7P-9R2W', url());
+check('QR screen shows code', await page.getByText('KS-LAT1-3Z7P-9R2W').count() > 0);
 check('QR heading renders', await page.getByText('Voucher QR').count() > 0);
 
 await page.goto(`${BASE}/voucher/XXXX`, { waitUntil: 'networkidle' });

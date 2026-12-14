@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { QrMatrixComponent } from '../../shared/components/qr-matrix/qr-matrix.component';
+import { WibTimePipe } from '../../shared/wib-time.pipe';
 
 @Component({
   selector: 'app-voucher-qr',
   standalone: true,
-  imports: [CommonModule, QrMatrixComponent],
+  imports: [CommonModule, QrMatrixComponent, WibTimePipe],
   templateUrl: './voucher-qr.component.html',
   styleUrls: ['./voucher-qr.component.scss'],
 })

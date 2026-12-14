@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { ApiError } from '../../shared/api-client';
 import { formatWibTime } from '../../shared/wib-time';
+import { WibTimePipe } from '../../shared/wib-time.pipe';
 import { MerchantRedemptionPort } from '../merchant-redemption/application/redemption.port';
 import type {
   RedemptionLogEntry,
@@ -15,7 +16,7 @@ const VALIDATE_DEBOUNCE_MS = 400;
 @Component({
   selector: 'app-merchant-console',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, WibTimePipe],
   templateUrl: './merchant-console.component.html',
   styleUrls: ['./merchant-console.component.scss'],
 })
@@ -40,7 +41,6 @@ export class MerchantConsoleComponent implements OnInit {
   private validateDebounce: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
-    this.codeInput = this.store.selectedVoucherCode();
     this.onValidate();
     void this.loadHistory();
   }

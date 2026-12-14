@@ -24,13 +24,13 @@ export const appConfig: ApplicationConfig = {
     { provide: ClaimsPort, useClass: InMemoryClaimsAdapter },
     {
       provide: MerchantRedemptionPort,
-      useClass: environment.useMockMerchantData
+      useClass: environment.useMockAuth
         ? InMemoryMerchantRedemptionAdapter
         : ApiMerchantRedemptionAdapter,
     },
     {
       provide: MerchantAnalyticsPort,
-      useClass: environment.useMockMerchantData
+      useClass: environment.useMockAuth
         ? InMemoryMerchantAnalyticsAdapter
         : ApiMerchantAnalyticsAdapter,
     },

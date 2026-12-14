@@ -1,34 +1,42 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  SEED_CAMPAIGNS,
   SEED_MERCHANTS,
   SEED_MISSIONS,
   SEED_REDEMPTION_LOGS,
   SEED_VOUCHERS,
 } from '../data/flash-voucher.data';
+import { CampaignPort } from '../features/campaigns/application/campaign.port';
+import {
+  ActiveScreen,
+  Campaign,
+  CampaignStatusFilter,
+  ClaimedVoucher,
+  ClaimResult,
+  Merchant,
+  MissionItem,
+  RedemptionLog,
+  UserRole,
+  VoucherStatus,
+} from '../types/voucher.types';
+import {
+  countdownParts,
+  effectiveVoucherStatus,
+  secondsUntil,
+} from '../shared/campaign-time';
 import { formatWibTime } from '../shared/wib-time';
 import {
   rejectionResult,
   validateVoucher,
   type VoucherValidationState,
 } from '../shared/voucher-validation';
-import {
-  ActiveScreen,
-  Campaign,
-  CampaignStatusFilter,
-  ClaimedVoucher,
-  Merchant,
-  MissionItem,
-  RedemptionLog,
-  UserRole,
-} from '../types/voucher.types';
 
 const TERMINAL_MERCHANT_ID = 'M-01';
 
 @Injectable({ providedIn: 'root' })
 export class VoucherStoreService {
   private readonly router = inject(Router);
+  private readonly campaignApi = inject(CampaignPort);
 
   readonly role = signal<UserRole>('customer');
   readonly activeScreen = signal<ActiveScreen>('home');
@@ -41,44 +49,53 @@ export class VoucherStoreService {
   readonly sortBy = signal<'ending' | 'discount' | 'remaining'>('ending');
 
   readonly merchants = signal<Merchant[]>(structuredClone(SEED_MERCHANTS));
-  readonly campaigns = signal<Campaign[]>(structuredClone(SEED_CAMPAIGNS));
+  /** Loaded through `CampaignPort` (in-memory mock or HTTP). */
+  readonly campaigns = signal<Campaign[]>([]);
   readonly vouchers = signal<ClaimedVoucher[]>(structuredClone(SEED_VOUCHERS));
   readonly redemptionLogs = signal<RedemptionLog[]>(structuredClone(SEED_REDEMPTION_LOGS));
   readonly missions = signal<MissionItem[]>(structuredClone(SEED_MISSIONS));
   readonly loyaltyPoints = signal<number>(2450);
 
-  readonly selectedCampaignId = signal<string>('C-1001');
-  readonly selectedVoucherCode = signal<string>('PZ-LR50-8F3K-2Q9X');
-  readonly secondsLeft = signal<number>(12 * 60 + 48);
+  readonly selectedCampaignId = signal<string>('550e8400-e29b-41d4-a716-446655440201');
+  readonly selectedVoucherCode = signal<string>('KS-LAT1-3Z7P-9R2W');
+  /** Demo clock in epoch seconds; drives countdowns and on-read voucher expiry. */
+  readonly nowEpoch = signal<number>(Math.floor(Date.now() / 1000));
 
   private timerRef: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
-    this.startCountdown();
+    this.startClock();
+    void this.loadCampaigns();
   }
 
-  private startCountdown(): void {
+  private async loadCampaigns(): Promise<void> {
+    try {
+      this.campaigns.set(await this.campaignApi.list());
+    } catch {
+      // API mode with no server: leave the catalog empty rather than crash the shell.
+    }
+  }
+
+  private startClock(): void {
     if (this.timerRef) clearInterval(this.timerRef);
     this.timerRef = setInterval(() => {
-      this.secondsLeft.update((prev) => (prev > 0 ? prev - 1 : 12 * 60 + 48));
+      this.nowEpoch.set(Math.floor(Date.now() / 1000));
     }, 1000);
   }
 
-  readonly countdownParts = computed(() => {
-    const total = this.secondsLeft();
-    const hrs = Math.floor(total / 3600);
-    const mins = Math.floor((total % 3600) / 60);
-    const secs = total % 60;
-    return {
-      hrs: String(hrs).padStart(2, '0'),
-      mins: String(mins).padStart(2, '0'),
-      secs: String(secs).padStart(2, '0'),
-      formatted: `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`,
-    };
-  });
+  /** Live HH:MM:SS until the campaign closes (WIB schedule, epoch-based). */
+  countdownParts(campaign?: Campaign | null): ReturnType<typeof countdownParts> {
+    const target = campaign ?? this.selectedCampaign();
+    const endsAt = target.status === 'UPCOMING' ? target.startsAt : target.endsAt;
+    return countdownParts(secondsUntil(endsAt, this.nowEpoch()));
+  }
+
+  effectiveStatus(voucher: ClaimedVoucher): VoucherStatus {
+    return effectiveVoucherStatus(voucher.status, voucher.expiresAt, this.nowEpoch());
+  }
 
   readonly featuredCampaign = computed(
-    () => this.campaigns().find((c) => c.id === 'C-1001') ?? this.campaigns()[0]
+    () => this.campaigns().find((c) => c.code === 'C-1001') ?? this.campaigns()[0]
   );
 
   readonly selectedCampaign = computed(
@@ -120,12 +137,23 @@ export class VoucherStoreService {
       });
   });
 
+  readonly redeemedCountTotal = computed(() => {
+    const extraRedeemed = this.redemptionLogs().filter(
+      (l) => l.result === 'REDEEMED' && !['R-01', 'R-02'].includes(l.id)
+    ).length;
+    return 64 + extraRedeemed;
+  });
+
   getMerchant(merchantId: string): Merchant | undefined {
     return this.merchants().find((m) => m.id === merchantId);
   }
 
   getCampaign(campaignId: string): Campaign | undefined {
     return this.campaigns().find((c) => c.id === campaignId);
+  }
+
+  getCampaignByCode(code: string): Campaign | undefined {
+    return this.campaigns().find((c) => c.code === code);
   }
 
   setRole(role: UserRole): void {
@@ -185,10 +213,52 @@ export class VoucherStoreService {
     this.searchQuery.set('');
   }
 
+  async claimVoucher(campaignId: string): Promise<ClaimResult> {
+    const existing = this.vouchers().find((v) => v.campaignId === campaignId);
+    if (existing) {
+      this.selectedVoucherCode.set(existing.code);
+      return {
+        ok: false,
+        error: 'ALREADY_CLAIMED',
+        message: 'You already claimed this campaign (409 ALREADY_CLAIMED). Find it in My Vouchers.',
+        code: existing.code,
+      };
+    }
+
+    const result = await this.campaignApi.claim(campaignId);
+    if (!result.ok || !result.code) return result;
+
+    const campaign = this.getCampaign(campaignId);
+    if (campaign) {
+      this.campaigns.update((items) =>
+        items.map((item) =>
+          item.id === campaignId ? { ...item, remaining: Math.max(0, item.remaining - 1) } : item
+        )
+      );
+
+      const claimed: ClaimedVoucher = {
+        id: crypto.randomUUID(),
+        code: result.code,
+        campaignId,
+        customerId: 'U-2001',
+        customerName: 'Rani W.',
+        claimedAt: this.nowEpoch(),
+        status: 'ACTIVE',
+        expiresAt: campaign.expiresAt,
+      };
+      this.vouchers.update((list) => [claimed, ...list]);
+    }
+
+    this.selectedVoucherCode.set(result.code);
+    this.loyaltyPoints.update((pts) => pts + 20);
+    return result;
+  }
+
   validateVoucherCode(rawCode: string, billAmount?: number | null): VoucherValidationState {
+    const vouchers = this.vouchers().map((v) => ({ ...v, status: this.effectiveStatus(v) }));
     return validateVoucher({
       code: rawCode,
-      vouchers: this.vouchers(),
+      vouchers,
       campaigns: this.campaigns(),
       terminalMerchantId: TERMINAL_MERCHANT_ID,
       billAmount,
@@ -197,7 +267,7 @@ export class VoucherStoreService {
 
   redeemVoucher(rawCode: string, billAmount: number): { ok: boolean; message: string } {
     const check = this.validateVoucherCode(rawCode, billAmount);
-    const timeStr = formatWibTime(Math.floor(Date.now() / 1000));
+    const timeStr = formatWibTime(this.nowEpoch());
 
     if (!check.valid || !check.voucher || !check.campaign) {
       const voucher = check.voucher;
@@ -223,7 +293,7 @@ export class VoucherStoreService {
     this.vouchers.update((list) =>
       list.map((v) =>
         v.code === check.voucher!.code
-          ? { ...v, status: 'REDEEMED', redeemedAt: `Redeemed Today, ${timeStr}` }
+          ? { ...v, status: 'REDEEMED', redeemedAt: this.nowEpoch() }
           : v
       )
     );
@@ -247,12 +317,12 @@ export class VoucherStoreService {
 
   resetDemo(): void {
     this.merchants.set(structuredClone(SEED_MERCHANTS));
-    this.campaigns.set(structuredClone(SEED_CAMPAIGNS));
+    this.campaigns.set([]);
+    void this.loadCampaigns();
     this.vouchers.set(structuredClone(SEED_VOUCHERS));
     this.redemptionLogs.set(structuredClone(SEED_REDEMPTION_LOGS));
     this.missions.set(structuredClone(SEED_MISSIONS));
     this.loyaltyPoints.set(2450);
-    this.secondsLeft.set(12 * 60 + 48);
     this.resetFilters();
   }
 }

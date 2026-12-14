@@ -9,27 +9,12 @@ npm ci        # Node.js 22 LTS
 npm start     # http://localhost:4200
 ```
 
-Open `/login` — Quick Demo Login personas: `U-2001` (Customer), `U-3001` (Cashier), `U-3002` (Manager), `U-9001` (Admin). Standard login uses `username` + password `demo123`.
-
-## Backend API Integration
-
-All HTTP goes through `src/app/shared/api-client.ts` (auto-prefixes `/api/v1`, `Authorization: Bearer <JWT>`, standard error envelope `{ "error": { "code", "message" } }`). Configure in `src/environments/environment.ts`:
-
-| Flag | `false` (default) | `true` |
-| :--- | :--- | :--- |
-| `apiBaseUrl` | Go API origin (e.g. trycloudflare tunnel); `/api/v1` appended automatically | — |
-| `useMockAuth` | `POST /api/v1/auth/login` | in-memory personas |
-| `useMockMerchantData` | validate / redeem / redemptions / analytics hit the API (contracts `07`–`09`, `11`) | in-memory fixtures |
-
-Ports & adapters (bound in `app.config.ts`): `AuthPort`, `MerchantRedemptionPort`, `MerchantAnalyticsPort` (API / in-memory each), `ClaimsPort` (in-memory, Feat. 1 mock). The JWT session lives in `features/auth/application/auth-session.store.ts`.
-
-Cashier badges follow contract `07` priority order: `NOT FOUND` → `WRONG MERCHANT` → `ALREADY USED` → `EXPIRED` → `BELOW MIN.`. All timestamps render as `HH:mm WIB` (`Asia/Jakarta`).
-
-## Commands
-
-- `npm run build` — production build to `dist/`
-- `node --test "src/**/*.test.ts"` — unit tests for pure modules (`wib-time`, `auth-seed`, `auth-session.mapper`, `voucher-validation`, `redemption.mapper`)
-- Route smoke test: `npm start -- --port 4300`, then `node scripts/verify-routes.mjs`
+## Docker
+```bash
+docker build -t flash-voucher-hunter .
+docker run -p 4200:80 flash-voucher-hunter
+```
+Multi-stage build: `node:22-alpine` builds to `dist/flash-voucher-hunter-angular/browser/`, `nginx:alpine` serves it with SPA fallback, gzip, and cache headers (see `nginx.conf`).
 
 ## Architecture
 

@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { VoucherCardComponent } from '../../shared/components/voucher-card/voucher-card.component';
 import { CampaignArtworkComponent } from '../../shared/components/campaign-artwork/campaign-artwork.component';
-import { CampaignStatusFilter } from '../../types/voucher.types';
+import { Campaign, CampaignStatusFilter } from '../../types/voucher.types';
+import { formatWibTime } from '../../shared/wib-time';
 
 @Component({
   selector: 'app-voucher-catalog',
@@ -32,5 +33,10 @@ export class VoucherCatalogComponent {
       return campaigns.length;
     }
     return campaigns.filter((camp) => camp.status === value).length;
+  }
+
+  timeLabel(campaign: Campaign): string {
+    const target = campaign.status === 'UPCOMING' ? campaign.startsAt : campaign.endsAt;
+    return `${campaign.status === 'UPCOMING' ? 'Starts' : 'Ends'} ${formatWibTime(target)}`;
   }
 }

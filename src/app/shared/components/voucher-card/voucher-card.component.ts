@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Campaign, Merchant } from '../../../types/voucher.types';
 import { CampaignArtworkComponent } from '../campaign-artwork/campaign-artwork.component';
+import { formatWibTime } from '../../wib-time';
 
 @Component({
   selector: 'app-voucher-card',
@@ -17,5 +18,10 @@ export class VoucherCardComponent {
 
   get progressPercent(): number {
     return Math.max(8, Math.min(100, Math.round((this.campaign.remaining / this.campaign.allocation) * 100)));
+  }
+
+  get timeLabel(): string {
+    const upcoming = this.campaign.status === 'UPCOMING';
+    return `${upcoming ? 'Starts' : 'Ends'} ${formatWibTime(upcoming ? this.campaign.startsAt : this.campaign.endsAt)}`;
   }
 }

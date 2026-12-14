@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { VoucherStoreService } from '../../../services/voucher-store.service';
+import { formatWibTime } from '../../../shared/wib-time';
 import { MerchantRedemptionPort } from '../application/redemption.port';
 import type {
   RedemptionLogEntry,
@@ -28,7 +29,10 @@ export class InMemoryMerchantRedemptionAdapter extends MerchantRedemptionPort {
           }
         : undefined,
       voucher: state.voucher
-        ? { customerName: state.voucher.customerName, expiresAt: state.voucher.expiresAt }
+        ? {
+            customerName: state.voucher.customerName,
+            expiresAt: formatWibTime(state.voucher.expiresAt),
+          }
         : undefined,
       serverTime: Math.floor(Date.now() / 1000),
     };

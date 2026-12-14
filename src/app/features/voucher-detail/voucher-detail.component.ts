@@ -1,34 +1,23 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { CampaignArtworkComponent } from '../../shared/components/campaign-artwork/campaign-artwork.component';
-import { ClaimsPort } from '../claims/application/claims.port';
-import { ClaimApiError, ClaimErrorCode } from '../claims/domain/claim.types';
-import { ClaimedVoucher } from '../../types/voucher.types';
-
-interface ClaimFeedback {
-  kind: ClaimErrorCode | 'CREATED';
-  message: string;
-  voucherCode?: string;
-}
+import { WibTimePipe } from '../../shared/wib-time.pipe';
 
 @Component({
   selector: 'app-voucher-detail',
   standalone: true,
-  imports: [CommonModule, CampaignArtworkComponent],
+  imports: [CommonModule, CampaignArtworkComponent, WibTimePipe],
   templateUrl: './voucher-detail.component.html',
   styleUrls: ['./voucher-detail.component.scss'],
 })
 export class VoucherDetailComponent implements OnInit {
   readonly store = inject(VoucherStoreService);
   private readonly route = inject(ActivatedRoute);
-  private readonly claims = inject(ClaimsPort);
-
   favorited = false;
   feedbackMessage = '';
-  readonly claiming = signal(false);
-  readonly claimFeedback = signal<ClaimFeedback | null>(null);
+  feedbackTone: 'success' | 'error' = 'success';
 
   ngOnInit(): void {
     const campaignId = this.route.snapshot.paramMap.get('campaignId');
@@ -41,23 +30,11 @@ export class VoucherDetailComponent implements OnInit {
     return this.store.getMerchant(this.store.selectedCampaign().merchantId);
   }
 
-  get activeVoucher(): ClaimedVoucher | undefined {
+  get alreadyClaimed(): boolean {
     const campaignId = this.store.selectedCampaign().id;
-    return this.store.vouchers().find(
+    return this.store.vouchers().some(
       (v) => v.campaignId === campaignId && v.status === 'ACTIVE'
     );
-  }
-
-  get campaignNotLive(): boolean {
-    return this.store.selectedCampaign().status !== 'LIVE';
-  }
-
-  get soldOut(): boolean {
-    return this.store.selectedCampaign().remaining <= 0;
-  }
-
-  get claimDisabled(): boolean {
-    return this.claiming() || this.campaignNotLive || this.soldOut;
   }
 
   shareCampaign(): void {
@@ -70,35 +47,11 @@ export class VoucherDetailComponent implements OnInit {
   }
 
   async onClaim(campaignId: string): Promise<void> {
-    if (this.claiming()) return;
-    this.claiming.set(true);
-    this.claimFeedback.set(null);
-    try {
-      const voucher = await this.claims.claimCampaignVoucher(campaignId);
-      this.claimFeedback.set({
-        kind: 'CREATED',
-        message: 'Voucher claimed! Added to My Vouchers.',
-        voucherCode: voucher.code,
-      });
-    } catch (err) {
-      if (err instanceof ClaimApiError) {
-        this.claimFeedback.set({
-          kind: err.code,
-          message: err.message,
-          voucherCode: err.voucher?.code,
-        });
-      } else {
-        this.claimFeedback.set({
-          kind: 'NOT_FOUND',
-          message: 'Something went wrong while claiming. Please try again.',
-        });
-      }
-    } finally {
-      this.claiming.set(false);
+    const res = await this.store.claimVoucher(campaignId);
+    this.feedbackMessage = res.message;
+    this.feedbackTone = res.ok ? 'success' : 'error';
+    if (res.ok) {
+      this.store.navigate('wallet');
     }
-  }
-
-  openVoucherQr(code: string): void {
-    this.store.openVoucherQr(code);
   }
 }

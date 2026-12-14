@@ -4,9 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { CampaignArtworkComponent } from '../../shared/components/campaign-artwork/campaign-artwork.component';
 import { VoucherCardComponent } from '../../shared/components/voucher-card/voucher-card.component';
-import { ClaimsPort } from '../claims/application/claims.port';
-import { ClaimApiError } from '../claims/domain/claim.types';
 import { Campaign } from '../../types/voucher.types';
+import { formatWibTime } from '../../shared/wib-time';
 
 type ToastTone = 'purple' | 'orange' | 'success';
 
@@ -25,7 +24,6 @@ interface MobileToast {
 })
 export class HomeDiscoveryComponent {
   readonly store = inject(VoucherStoreService);
-  private readonly claims = inject(ClaimsPort);
   readonly categories = ['All', 'Food & Drink', 'Coffee & Tea', 'Fashion', 'Beauty'];
   readonly locations = ['Jakarta Selatan', 'Senayan City', 'Grand Indonesia', 'PIK Avenue'];
   alertsEnabled = false;
@@ -47,8 +45,8 @@ export class HomeDiscoveryComponent {
 
   get mobileFlashDeals(): Campaign[] {
     const order = ['C-1002', 'C-1006', 'C-1001', 'C-1007'];
-    const byId = new Map(this.store.campaigns().map((c) => [c.id, c]));
-    return order.map((id) => byId.get(id)).filter((c): c is Campaign => Boolean(c));
+    const byCode = new Map(this.store.campaigns().map((c) => [c.code, c]));
+    return order.map((code) => byCode.get(code)).filter((c): c is Campaign => Boolean(c));
   }
 
   featuredTitleParts(): [string, string] {
@@ -61,7 +59,9 @@ export class HomeDiscoveryComponent {
   }
 
   featuredBadgePeriod(): string {
-    return (this.store.featuredCampaign()?.period ?? '').replace(' WIB', '');
+    const campaign = this.store.featuredCampaign();
+    if (!campaign) return '';
+    return `${formatWibTime(campaign.startsAt)} – ${formatWibTime(campaign.endsAt)}`.replaceAll(' WIB', '');
   }
 
   remainingPct(campaign: Campaign): number {
@@ -69,7 +69,8 @@ export class HomeDiscoveryComponent {
   }
 
   shortTime(campaign: Campaign): string {
-    return campaign.timeLabel.replace(/^(Ends|Starts) /, '').replace(' WIB', '');
+    const target = campaign.status === 'UPCOMING' ? campaign.startsAt : campaign.endsAt;
+    return formatWibTime(target).replace(' WIB', '');
   }
 
   onMobileSearch(value: string): void {
@@ -94,14 +95,8 @@ export class HomeDiscoveryComponent {
     if (!featured || this.claimingFeatured()) return;
     this.claimingFeatured.set(true);
     try {
-      const voucher = await this.claims.claimCampaignVoucher(featured.id);
-      this.showToast('Voucher Claimed', `Code ${voucher.code} added to My Vouchers.`, 'success');
-    } catch (err) {
-      if (err instanceof ClaimApiError) {
-        this.showToast('Flash Voucher', err.message, 'orange');
-      } else {
-        this.showToast('Flash Voucher', 'Something went wrong while claiming.', 'orange');
-      }
+      const res = await this.store.claimVoucher(featured.id);
+      this.showToast(res.ok ? 'Voucher Claimed' : 'Flash Voucher', res.message, res.ok ? 'success' : 'orange');
     } finally {
       this.claimingFeatured.set(false);
     }
