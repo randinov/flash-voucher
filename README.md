@@ -8,6 +8,13 @@ npm install
 npm start
 ```
 
+## Docker
+```bash
+docker build -t flash-voucher-hunter .
+docker run -p 4200:80 flash-voucher-hunter
+```
+Multi-stage build: `node:22-alpine` builds to `dist/flash-voucher-hunter-angular/browser/`, `nginx:alpine` serves it with SPA fallback, gzip, and cache headers (see `nginx.conf`).
+
 ## Architecture
 - **Design Tokens:** `src/styles/_tokens.scss`
 - **State Management:** Angular Signals (`src/app/services/voucher-store.service.ts`)
