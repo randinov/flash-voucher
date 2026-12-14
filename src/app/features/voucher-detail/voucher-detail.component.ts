@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { CampaignArtworkComponent } from '../../shared/components/campaign-artwork/campaign-artwork.component';
+import { WibTimePipe } from '../../shared/wib-time.pipe';
 
 @Component({
   selector: 'app-voucher-detail',
   standalone: true,
-  imports: [CommonModule, CampaignArtworkComponent],
+  imports: [CommonModule, CampaignArtworkComponent, WibTimePipe],
   templateUrl: './voucher-detail.component.html',
   styleUrls: ['./voucher-detail.component.scss'],
 })
@@ -16,6 +17,7 @@ export class VoucherDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   favorited = false;
   feedbackMessage = '';
+  feedbackTone: 'success' | 'error' = 'success';
 
   ngOnInit(): void {
     const campaignId = this.route.snapshot.paramMap.get('campaignId');
@@ -44,8 +46,12 @@ export class VoucherDetailComponent implements OnInit {
     setTimeout(() => (this.feedbackMessage = ''), 2500);
   }
 
-  onClaim(campaignId: string): void {
-    const res = this.store.claimVoucher(campaignId);
+  async onClaim(campaignId: string): Promise<void> {
+    const res = await this.store.claimVoucher(campaignId);
     this.feedbackMessage = res.message;
+    this.feedbackTone = res.ok ? 'success' : 'error';
+    if (res.ok) {
+      this.store.navigate('wallet');
+    }
   }
 }

@@ -72,19 +72,19 @@
     <div class="bg-[#F5F4F9] rounded-2xl p-3 flex items-center justify-between gap-2">
       <div>
         <p class="text-[10px] font-bold text-[#5E5975]">Campaign closes in</p>
-        <p class="text-[10px] text-[#8C87A0] tabular-nums">{{ camp.period }}</p>
+        <p class="text-[10px] text-[#8C87A0] tabular-nums">{{ camp.startsAt | wibTime }} – {{ camp.endsAt | wibTime }}</p>
       </div>
       <div class="flex items-center gap-1.5 text-center tabular-nums">
         <div class="bg-[#2A0F66] text-white rounded-xl w-11 py-1.5">
-          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts().hrs }}</div>
+          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts(camp).hrs }}</div>
           <div class="text-[7px] text-white/60 font-bold">HRS</div>
         </div>
         <div class="bg-[#2A0F66] text-white rounded-xl w-11 py-1.5">
-          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts().mins }}</div>
+          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts(camp).mins }}</div>
           <div class="text-[7px] text-white/60 font-bold">MIN</div>
         </div>
         <div class="bg-[#2A0F66] text-white rounded-xl w-11 py-1.5">
-          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts().secs }}</div>
+          <div class="text-xs font-extrabold text-[#FFC21A]">{{ store.countdownParts(camp).secs }}</div>
           <div class="text-[7px] text-white/60 font-bold">SEC</div>
         </div>
       </div>
@@ -117,11 +117,11 @@
       </div>
       <div class="bg-[#F5F4F9] rounded-xl p-3">
         <p class="text-[10px] text-[#8C87A0]">Valid until</p>
-        <p class="font-extrabold text-[#17132B] mt-0.5">{{ camp.validUntil }}</p>
+        <p class="font-extrabold text-[#17132B] mt-0.5">{{ camp.expiresAt | wibTime }}</p>
       </div>
     </div>
 
-    <div *ngIf="feedbackMessage" class="bg-[#E7F7EE] text-[#12A150] text-xs font-bold p-3 rounded-xl">
+    <div *ngIf="feedbackMessage" class="text-xs font-bold p-3 rounded-xl" [ngClass]="feedbackTone === 'success' ? 'bg-[#E7F7EE] text-[#12A150]' : 'bg-[#FDE8E8] text-[#C81E1E]'">
       {{ feedbackMessage }}
     </div>
 
@@ -219,11 +219,11 @@
               </div>
               <div>
                 <span class="text-[#8C87A0] block">Campaign period</span>
-                <strong class="text-sm font-extrabold text-[#17132B]">{{ camp.period }}</strong>
+                <strong class="text-sm font-extrabold text-[#17132B]">{{ camp.startsAt | wibTime }} – {{ camp.endsAt | wibTime }}</strong>
               </div>
               <div>
                 <span class="text-[#8C87A0] block">Voucher valid until</span>
-                <strong class="text-sm font-extrabold text-[#17132B]">{{ camp.validUntil }} today</strong>
+                <strong class="text-sm font-extrabold text-[#17132B]">{{ camp.expiresAt | wibTime }}</strong>
               </div>
             </div>
           </div>
@@ -279,15 +279,15 @@
         <span class="text-xs font-semibold text-[#5E5975] block mb-2">Campaign closes in</span>
         <div class="grid grid-cols-3 gap-2.5 tabular-nums">
           <div class="countdown-box">
-            <div class="text-2xl font-extrabold">{{ store.countdownParts().hrs }}</div>
+            <div class="text-2xl font-extrabold">{{ store.countdownParts(camp).hrs }}</div>
             <div class="text-[10px] tracking-widest text-white/70 mt-0.5">HRS</div>
           </div>
           <div class="countdown-box">
-            <div class="text-2xl font-extrabold text-[#FFC21A]">{{ store.countdownParts().mins }}</div>
+            <div class="text-2xl font-extrabold text-[#FFC21A]">{{ store.countdownParts(camp).mins }}</div>
             <div class="text-[10px] tracking-widest text-white/70 mt-0.5">MIN</div>
           </div>
           <div class="countdown-box">
-            <div class="text-2xl font-extrabold text-[#FF8A1F]">{{ store.countdownParts().secs }}</div>
+            <div class="text-2xl font-extrabold text-[#FF8A1F]">{{ store.countdownParts(camp).secs }}</div>
             <div class="text-[10px] tracking-widest text-white/70 mt-0.5">SEC</div>
           </div>
         </div>
@@ -320,7 +320,7 @@
         </div>
         <div class="flex justify-between">
           <span class="text-[#8C87A0]">Valid until</span>
-          <strong class="font-extrabold text-[#17132B]">{{ camp.validUntil }}</strong>
+          <strong class="font-extrabold text-[#17132B]">{{ camp.expiresAt | wibTime }}</strong>
         </div>
       </div>
 
@@ -340,7 +340,7 @@
         ✓ Claimed · Open My Vouchers
       </button>
 
-      <div *ngIf="feedbackMessage" class="bg-[#E7F7EE] text-[#12A150] text-xs font-bold p-3 rounded-xl flex items-center justify-between gap-2">
+      <div *ngIf="feedbackMessage" class="text-xs font-bold p-3 rounded-xl flex items-center justify-between gap-2" [ngClass]="feedbackTone === 'success' ? 'bg-[#E7F7EE] text-[#12A150]' : 'bg-[#FDE8E8] text-[#C81E1E]'">
         <span>{{ feedbackMessage }}</span>
         <button type="button" (click)="store.navigate('wallet')" class="underline">Open Wallet</button>
       </div>

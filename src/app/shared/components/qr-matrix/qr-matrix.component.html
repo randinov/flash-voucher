@@ -1,0 +1,12 @@
+<div class="qr-matrix" [style.width.px]="size" [style.height.px]="size">
+  <svg
+    [attr.width]="size"
+    [attr.height]="size"
+    [attr.viewBox]="viewBox"
+    shape-rendering="crispEdges"
+    role="img"
+    [attr.aria-label]="'QR code for voucher ' + code">
+    <rect [attr.width]="extent" [attr.height]="extent" fill="#FFFFFF" />
+    <path [attr.d]="path" fill="#2A0F66" />
+  </svg>
+</div>

@@ -3,4 +3,6 @@ export const environment = {
   apiBaseUrl: 'http://localhost:8080/api/v1',
   /** Flip to false once `apps/api` is running locally. */
   useMockAuth: true,
+  /** Same switch for `CampaignPort` (list/detail/claim). */
+  useMockCampaigns: true,
 };

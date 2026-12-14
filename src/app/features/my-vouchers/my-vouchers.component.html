@@ -55,11 +55,11 @@
             <span
               class="text-[9px] font-extrabold px-2 py-0.5 rounded-full shrink-0"
               [ngClass]="{
-                'bg-[#E7F7EE] text-[#12A150]': item.status === 'ACTIVE',
-                'bg-[#EDE7FA] text-[#3D1A8C]': item.status === 'REDEEMED',
-                'bg-[#F1F0F5] text-[#8C87A0]': item.status === 'EXPIRED'
+                'bg-[#E7F7EE] text-[#12A150]': store.effectiveStatus(item) === 'ACTIVE',
+                'bg-[#EDE7FA] text-[#3D1A8C]': store.effectiveStatus(item) === 'REDEEMED',
+                'bg-[#F1F0F5] text-[#8C87A0]': store.effectiveStatus(item) === 'EXPIRED'
               }">
-              {{ item.status }}
+              {{ store.effectiveStatus(item) }}
             </span>
           </div>
           <h3 class="text-xs font-extrabold text-[#17132B] mt-1 truncate">
@@ -77,10 +77,10 @@
       <div class="px-3.5 py-2.5 flex items-center justify-between">
         <div>
           <p class="text-[9px] text-[#8C87A0]">Expires</p>
-          <p class="text-[11px] font-extrabold text-[#FF8A1F]">{{ item.expiresAt }}</p>
+          <p class="text-[11px] font-extrabold text-[#FF8A1F]">{{ item.expiresAt | wibTime }}</p>
         </div>
         <button
-          *ngIf="item.status === 'ACTIVE'"
+          *ngIf="store.effectiveStatus(item) === 'ACTIVE'"
           type="button"
           (click)="store.openVoucherQr(item.code)"
           class="bg-[#3D1A8C] hover:bg-[#2A0F66] text-white text-[11px] font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
@@ -151,7 +151,7 @@
               {{ store.getCampaign(item.campaignId)?.title }}
             </h3>
             <p class="text-xs text-[#8C87A0] mt-0.5">
-              {{ item.status === 'ACTIVE' ? 'Expires ' + item.expiresAt : (item.redeemedAt || item.expiresAt) }}
+              {{ voucherSubtitle(item) }}
             </p>
           </div>
         </div>
@@ -160,14 +160,14 @@
           <span
             class="text-[10px] font-extrabold px-2.5 py-1 rounded-full"
             [ngClass]="{
-              'bg-[#E7F7EE] text-[#12A150]': item.status === 'ACTIVE',
-              'bg-[#EDE7FA] text-[#3D1A8C]': item.status === 'REDEEMED',
-              'bg-[#F1F0F5] text-[#8C87A0]': item.status === 'EXPIRED'
+              'bg-[#E7F7EE] text-[#12A150]': store.effectiveStatus(item) === 'ACTIVE',
+              'bg-[#EDE7FA] text-[#3D1A8C]': store.effectiveStatus(item) === 'REDEEMED',
+              'bg-[#F1F0F5] text-[#8C87A0]': store.effectiveStatus(item) === 'EXPIRED'
             }">
-            {{ item.status }}
+            {{ store.effectiveStatus(item) }}
           </span>
           <button
-            *ngIf="item.status === 'ACTIVE'"
+            *ngIf="store.effectiveStatus(item) === 'ACTIVE'"
             type="button"
             (click)="store.openVoucherQr(item.code); $event.stopPropagation()"
             class="bg-[#3D1A8C] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
@@ -186,7 +186,7 @@
               {{ getMerchant(current.campaignId)?.name }}
             </span>
             <span class="bg-white/15 text-[#7CF2B0] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
-              {{ current.status }}
+              {{ store.effectiveStatus(current) }}
             </span>
           </div>
           <h2 class="text-lg font-extrabold">{{ store.getCampaign(current.campaignId)?.title }}</h2>
@@ -203,7 +203,7 @@
           <div class="bg-[#F8F7FC] rounded-2xl p-4 mt-5 space-y-2 text-xs tabular-nums text-left">
             <div class="flex justify-between">
               <span class="text-[#8C87A0]">Expires</span>
-              <strong class="font-bold text-[#D96B00]">{{ current.expiresAt }}</strong>
+              <strong class="font-bold text-[#D96B00]">{{ current.expiresAt | wibTime }}</strong>
             </div>
             <div class="flex justify-between">
               <span class="text-[#8C87A0]">Discount</span>
@@ -217,7 +217,7 @@
             </div>
             <div class="flex justify-between">
               <span class="text-[#8C87A0]">Claimed</span>
-              <strong class="font-bold text-[#17132B]">{{ current.claimedAt }}</strong>
+              <strong class="font-bold text-[#17132B]">{{ current.claimedAt | wibTime }}</strong>
             </div>
           </div>
 

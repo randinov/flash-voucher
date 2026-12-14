@@ -39,6 +39,7 @@ export interface Merchant {
 
 export interface Campaign {
   id: string;
+  code: string;
   merchantId: string;
   title: string;
   badgeLabel: string;
@@ -47,9 +48,10 @@ export interface Campaign {
   allocation: number;
   remaining: number;
   status: CampaignStatus;
-  timeLabel: string;
-  period: string;
-  validUntil: string;
+  /** Unix epoch seconds (WIB formatted only at the UI). */
+  startsAt: number;
+  endsAt: number;
+  expiresAt: number;
   category: string;
   artwork: ArtworkType;
   bannerBg: string;
@@ -62,10 +64,25 @@ export interface ClaimedVoucher {
   campaignId: string;
   customerId: string;
   customerName: string;
-  claimedAt: string;
+  /** Unix epoch seconds. */
+  claimedAt: number;
   status: VoucherStatus;
-  expiresAt: string;
-  redeemedAt?: string;
+  expiresAt: number;
+  redeemedAt?: number;
+}
+
+export type ClaimErrorCode =
+  | 'NOT_FOUND'
+  | 'CAMPAIGN_NOT_LIVE'
+  | 'QUOTA_EXHAUSTED'
+  | 'ALREADY_CLAIMED';
+
+/** Mirrors `POST /api/v1/campaigns/:id/claim` (422 not live, 409 quota/already claimed). */
+export interface ClaimResult {
+  ok: boolean;
+  error?: ClaimErrorCode;
+  message: string;
+  code?: string;
 }
 
 export interface RedemptionLog {

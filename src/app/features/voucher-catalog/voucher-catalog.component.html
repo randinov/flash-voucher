@@ -58,7 +58,10 @@
         <p class="text-xs font-extrabold text-[#17132B] truncate mt-0.5">{{ camp.title }}</p>
         <div class="flex items-center justify-between text-[10px] mt-1.5 tabular-nums">
           <span class="text-[#8C87A0]"><strong class="text-[#17132B]">{{ camp.remaining }}</strong>/{{ camp.allocation }} left</span>
-          <span class="text-[#FF8A1F] font-extrabold">{{ camp.timeLabel }}</span>
+          <span class="flex items-center gap-1.5">
+            <span class="font-extrabold" [ngClass]="camp.status === 'LIVE' ? 'text-[#12A150]' : 'text-[#3D1A8C]'">{{ camp.status }}</span>
+            <span class="text-[#FF8A1F] font-extrabold">{{ timeLabel(camp) }}</span>
+          </span>
         </div>
       </div>
     </div>
