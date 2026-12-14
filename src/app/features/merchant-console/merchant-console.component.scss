@@ -1,0 +1,125 @@
+.merchant-shell {
+  min-height: calc(100vh - 32px);
+
+  &__sidebar {
+    background: var(--fvh-purple-night);
+    color: #ffffff;
+  }
+
+  &__nav-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+    transition: all 0.15s ease;
+
+    &--active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--fvh-yellow);
+      font-weight: 700;
+    }
+  }
+}
+
+.merchant-pos {
+  background: #140B2E;
+}
+
+.pos-frame {
+  width: 160px;
+  height: 160px;
+  position: relative;
+
+  &__bracket {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-color: var(--fvh-yellow);
+    border-style: solid;
+    border-width: 0;
+
+    &--tl {
+      top: 0;
+      left: 0;
+      border-top-width: 3px;
+      border-left-width: 3px;
+      border-top-left-radius: 16px;
+    }
+
+    &--tr {
+      top: 0;
+      right: 0;
+      border-top-width: 3px;
+      border-right-width: 3px;
+      border-top-right-radius: 16px;
+    }
+
+    &--bl {
+      bottom: 0;
+      left: 0;
+      border-bottom-width: 3px;
+      border-left-width: 3px;
+      border-bottom-left-radius: 16px;
+    }
+
+    &--br {
+      bottom: 0;
+      right: 0;
+      border-bottom-width: 3px;
+      border-right-width: 3px;
+      border-bottom-right-radius: 16px;
+    }
+  }
+
+  &__laser {
+    width: 128px;
+    height: 2.5px;
+    background: linear-gradient(to right, transparent, var(--fvh-orange), transparent);
+    box-shadow: 0 0 14px var(--fvh-orange);
+    border-radius: 99px;
+    animation: laser-scan 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes laser-scan {
+  0%,
+  100% {
+    transform: translateY(-56px);
+  }
+  50% {
+    transform: translateY(56px);
+  }
+}
+
+.scanner-box {
+  background: #140C2E;
+  border-radius: 16px;
+  height: 175px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  &__reticle {
+    width: 96px;
+    height: 96px;
+    border: 2.5px solid var(--fvh-yellow);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__laser {
+    width: 72px;
+    height: 3px;
+    background: var(--fvh-orange);
+    box-shadow: 0 0 12px var(--fvh-orange);
+    border-radius: 99px;
+  }
+}

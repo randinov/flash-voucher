@@ -1,0 +1,12 @@
+.missions-hero {
+  background: linear-gradient(135deg, #4E24B3 0%, var(--fvh-purple-deep) 65%, var(--fvh-purple-night) 100%);
+  border-radius: var(--fvh-radius-panel);
+  color: #ffffff;
+}
+
+.mission-card {
+  background: var(--fvh-surface-white);
+  border: 1px solid var(--fvh-border-hairline);
+  border-radius: var(--fvh-radius-card);
+  box-shadow: var(--fvh-shadow-card);
+}

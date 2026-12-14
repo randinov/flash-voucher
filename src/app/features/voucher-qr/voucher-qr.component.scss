@@ -1,0 +1,35 @@
+.qr-fullscreen-view {
+  min-height: 100vh;
+  background: var(--fvh-purple-deep);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  @media (min-width: 768px) {
+    min-height: calc(100vh - 64px);
+  }
+}
+
+.qr-perforation {
+  position: relative;
+  border-top: 1px dashed var(--fvh-border-hairline);
+  margin: 0 4px;
+
+  &__notch {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--fvh-purple-deep);
+    transform: translateY(-50%);
+
+    &--left {
+      left: -11px;
+    }
+
+    &--right {
+      right: -11px;
+    }
+  }
+}
