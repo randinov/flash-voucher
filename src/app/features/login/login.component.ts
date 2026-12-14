@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VoucherStoreService } from '../../services/voucher-store.service';
 import { AuthPort } from '../auth/application/auth.port';
+import { AuthSessionStore } from '../auth/application/auth-session.store';
 import type { AuthSession } from '../auth/domain/auth.types';
 import { DEMO_PERSONAS } from '../auth/domain/auth-seed';
 
@@ -16,6 +17,7 @@ import { DEMO_PERSONAS } from '../auth/domain/auth-seed';
 export class LoginComponent {
   readonly store = inject(VoucherStoreService);
   private readonly auth = inject(AuthPort);
+  private readonly sessions = inject(AuthSessionStore);
 
   readonly username = signal<string>('');
   readonly password = signal<string>('');
@@ -41,6 +43,7 @@ export class LoginComponent {
     this.loading.set(true);
     try {
       const session = await login();
+      this.sessions.setSession(session);
       if (session.user.role === 'CUSTOMER') {
         this.store.setRole('customer');
       } else if (session.user.role === 'MERCHANT_MANAGER') {

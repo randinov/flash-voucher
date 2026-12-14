@@ -386,7 +386,7 @@ export const SEED_VOUCHERS: ClaimedVoucher[] = [
     claimedAt: '11:40:12 WIB',
     status: 'REDEEMED',
     expiresAt: '14 Nov, 23:59',
-    redeemedAt: 'Redeemed 14 Nov, 12:41',
+    redeemedAt: 'Redeemed 14 Nov, 12:41 WIB',
   },
   {
     id: 'e5f8b3c2-5678-4e01-8c34-56789abcdef0',
@@ -433,7 +433,7 @@ function generateRedeemedLogs(spec: RedeemedLogSpec): RedemptionLog[] {
     const minute = totalMinutes % 60;
     logs.push({
       id: `R-${spec.firstId + i}`,
-      time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+      time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} WIB`,
       voucherCode: `${spec.codeTag}-${voucherCodeGroup(seed)}-${voucherCodeGroup(seed + 97)}`,
       campaignId: spec.campaignId,
       customerName: REDEMPTION_CUSTOMERS[i % REDEMPTION_CUSTOMERS.length],
@@ -448,7 +448,7 @@ function generateRedeemedLogs(spec: RedeemedLogSpec): RedemptionLog[] {
 export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
   {
     id: 'R-01',
-    time: '12:41',
+    time: '12:41 WIB',
     voucherCode: 'PZ-LR50-8F3K-2Q9X',
     campaignId: 'C-1001',
     customerName: 'Rani W.',
@@ -458,7 +458,7 @@ export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
   },
   {
     id: 'R-02',
-    time: '12:38',
+    time: '12:38 WIB',
     voucherCode: 'PZ-LR50-7M1D-4B6N',
     campaignId: 'C-1001',
     customerName: 'Bagas P.',
@@ -468,7 +468,7 @@ export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
   },
   {
     id: 'R-03',
-    time: '12:36',
+    time: '12:36 WIB',
     voucherCode: 'PZ-LR50-8F3K-2Q9X',
     campaignId: 'C-1001',
     customerName: 'Rani W.',
@@ -478,7 +478,7 @@ export const SEED_REDEMPTION_LOGS: RedemptionLog[] = [
   },
   {
     id: 'R-04',
-    time: '12:31',
+    time: '12:31 WIB',
     voucherCode: 'PZ-LR50-4T8C-1H5V',
     campaignId: 'C-1001',
     customerName: 'Mei L.',

@@ -56,6 +56,8 @@ export class InMemoryMerchantAnalyticsAdapter extends MerchantAnalyticsPort {
             id: campaign.id,
             code: campaign.id,
             title: campaign.title,
+            discount_label: campaign.discountText,
+            status: campaign.status,
             allocation: campaign.allocation,
             claimed_count: claimedCount,
             redeemed_count: redeemedCount,

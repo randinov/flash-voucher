@@ -1,4 +1,10 @@
-export type AnalyticsErrorCode = 'UNAUTHORIZED' | 'FORBIDDEN';
+import type { CampaignStatus } from '../../../types/voucher.types';
+
+export type AnalyticsErrorCode =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NETWORK_ERROR'
+  | 'INTERNAL_ERROR';
 
 export class AnalyticsApiError extends Error {
   readonly status: number;
@@ -24,6 +30,10 @@ export interface MerchantAnalyticsCampaign {
   id: string;
   code: string;
   title: string;
+  discount_label: string;
+  status: CampaignStatus;
+  starts_at?: number;
+  ends_at?: number;
   allocation: number;
   claimed_count: number;
   redeemed_count: number;

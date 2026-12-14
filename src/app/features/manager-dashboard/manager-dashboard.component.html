@@ -88,7 +88,7 @@
           </span>
           <button
             type="button"
-            (click)="loadAnalytics()"
+            (click)="refresh()"
             [disabled]="loading()"
             class="w-9 h-9 rounded-full border border-[#E8E5F2] bg-white text-[#5E5975] flex items-center justify-center disabled:opacity-50">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
@@ -101,7 +101,7 @@
       <!-- Error banner -->
       <div *ngIf="error()" class="bg-[#FEECEC] text-[#8B1A1A] rounded-2xl p-4 flex items-center justify-between gap-3">
         <p class="text-xs font-bold">{{ error() }}</p>
-        <button type="button" (click)="loadAnalytics()" class="text-xs font-extrabold text-[#3D1A8C] shrink-0">Retry</button>
+        <button type="button" (click)="refresh()" class="text-xs font-extrabold text-[#3D1A8C] shrink-0">Retry</button>
       </div>
 
       <!-- Loading skeleton -->
@@ -248,10 +248,10 @@
             </thead>
             <tbody class="divide-y divide-[#F1EFF8]">
               <tr *ngFor="let row of recentHistory()">
-                <td class="py-2.5 font-semibold text-[#5E5975]">{{ row.time }}</td>
+                <td class="py-2.5 font-semibold text-[#5E5975]">{{ row.redeemedAt }}</td>
                 <td class="py-2.5 font-mono font-bold text-[#17132B]">{{ row.voucherCode }}</td>
                 <td class="py-2.5 font-semibold text-[#17132B]">{{ row.customerName }}</td>
-                <td class="py-2.5 font-semibold text-[#5E5975]">{{ row.outlet }}</td>
+                <td class="py-2.5 font-semibold text-[#5E5975]">{{ row.outletName }}</td>
                 <td class="py-2.5 font-semibold text-[#17132B]">
                   {{ row.billAmount ? ('IDR ' + (row.billAmount | number: '1.0-0')) : '—' }}
                 </td>
@@ -266,10 +266,13 @@
                   </span>
                 </td>
               </tr>
+              <tr *ngIf="recentHistory().length === 0">
+                <td colspan="6" class="py-6 text-center text-xs text-[#8C87A0]">No redemptions yet.</td>
+              </tr>
             </tbody>
           </table>
           <p class="text-[11px] text-[#8C87A0] mt-4">
-            Showing latest {{ recentHistory().length }} of {{ totalHistoryCount() }} redemptions across all Pizza Palazzo outlets.
+            Showing latest {{ recentHistory().length }} of {{ totalHistoryCount() }} redemptions across all {{ data.merchant.name }} outlets.
           </p>
         </div>
       </ng-container>

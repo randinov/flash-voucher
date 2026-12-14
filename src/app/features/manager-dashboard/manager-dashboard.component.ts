@@ -7,6 +7,8 @@ import {
   MerchantAnalyticsCampaign,
   MerchantAnalyticsResponse,
 } from '../merchant-analytics/domain/analytics.types';
+import { MerchantRedemptionPort } from '../merchant-redemption/application/redemption.port';
+import type { RedemptionLogEntry } from '../merchant-redemption/domain/redemption.types';
 
 const HISTORY_LIMIT = 15;
 
@@ -20,18 +22,25 @@ const HISTORY_LIMIT = 15;
 export class ManagerDashboardComponent implements OnInit {
   readonly store = inject(VoucherStoreService);
   private readonly analytics = inject(MerchantAnalyticsPort);
+  private readonly redemption = inject(MerchantRedemptionPort);
 
   readonly loading = signal(true);
   readonly error = signal('');
   readonly analyticsData = signal<MerchantAnalyticsResponse | null>(null);
+  readonly redemptions = signal<RedemptionLogEntry[]>([]);
 
   private readonly historyAnchor = viewChild<ElementRef<HTMLElement>>('historyAnchor');
 
-  readonly recentHistory = computed(() => this.store.redemptionLogs().slice(0, HISTORY_LIMIT));
-  readonly totalHistoryCount = computed(() => this.store.redemptionLogs().length);
+  readonly recentHistory = computed(() => this.redemptions().slice(0, HISTORY_LIMIT));
+  readonly totalHistoryCount = computed(() => this.redemptions().length);
 
   async ngOnInit(): Promise<void> {
-    await this.loadAnalytics();
+    await Promise.all([this.loadAnalytics(), this.loadHistory()]);
+  }
+
+  refresh(): void {
+    void this.loadAnalytics();
+    void this.loadHistory();
   }
 
   async loadAnalytics(): Promise<void> {
@@ -51,8 +60,19 @@ export class ManagerDashboardComponent implements OnInit {
     }
   }
 
+  async loadHistory(): Promise<void> {
+    try {
+      const rows = await this.redemption.listRedemptions();
+      this.redemptions.set(rows);
+    } catch {
+      this.redemptions.set([]);
+    }
+  }
+
   outletCount(data: MerchantAnalyticsResponse): number {
-    return this.store.getMerchant(data.merchant.id)?.outletsCount ?? 0;
+    const byId = this.store.getMerchant(data.merchant.id);
+    const byName = this.store.merchants().find((m) => m.name === data.merchant.name);
+    return (byId ?? byName)?.outletsCount ?? 0;
   }
 
   headerSubtitle(): string {
@@ -90,7 +110,7 @@ export class ManagerDashboardComponent implements OnInit {
   }
 
   campaignStatus(campaign: MerchantAnalyticsCampaign): string {
-    return this.store.getCampaign(campaign.id)?.status ?? 'ENDED';
+    return campaign.status;
   }
 
   claimedPct(campaign: MerchantAnalyticsCampaign): number {

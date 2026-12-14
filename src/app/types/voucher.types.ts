@@ -14,6 +14,19 @@ export type ActiveScreen =
 export type CampaignStatus = 'LIVE' | 'UPCOMING' | 'ENDED';
 export type CampaignStatusFilter = 'ALL' | 'LIVE' | 'UPCOMING';
 export type VoucherStatus = 'ACTIVE' | 'REDEEMED' | 'EXPIRED';
+export type VoucherValidationBadge =
+  | 'VALID'
+  | 'NOT FOUND'
+  | 'WRONG MERCHANT'
+  | 'ALREADY USED'
+  | 'EXPIRED'
+  | 'BELOW MIN.';
+export type RedemptionResult =
+  | 'REDEEMED'
+  | 'ALREADY USED'
+  | 'BELOW MIN.'
+  | 'EXPIRED'
+  | 'WRONG MERCHANT';
 export type ArtworkType =
   | 'pizza'
   | 'coffee'
@@ -79,7 +92,7 @@ export interface RedemptionLog {
   customerName: string;
   outlet: string;
   billAmount: number | null;
-  result: 'REDEEMED' | 'ALREADY USED' | 'BELOW MIN.';
+  result: RedemptionResult;
 }
 
 export interface MissionItem {

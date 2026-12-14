@@ -7,6 +7,12 @@ import {
   SEED_REDEMPTION_LOGS,
   SEED_VOUCHERS,
 } from '../data/flash-voucher.data';
+import { formatWibTime } from '../shared/wib-time';
+import {
+  rejectionResult,
+  validateVoucher,
+  type VoucherValidationState,
+} from '../shared/voucher-validation';
 import {
   ActiveScreen,
   Campaign,
@@ -17,6 +23,8 @@ import {
   RedemptionLog,
   UserRole,
 } from '../types/voucher.types';
+
+const TERMINAL_MERCHANT_ID = 'M-01';
 
 @Injectable({ providedIn: 'root' })
 export class VoucherStoreService {
@@ -177,69 +185,39 @@ export class VoucherStoreService {
     this.searchQuery.set('');
   }
 
-  validateVoucherCode(rawCode: string): {
-    valid: boolean;
-    reason?: string;
-    voucher?: ClaimedVoucher;
-    campaign?: Campaign;
-  } {
-    const code = rawCode.trim().toUpperCase();
-    const voucher = this.vouchers().find((v) => v.code.toUpperCase() === code);
-    if (!voucher) {
-      return { valid: false, reason: 'Invalid voucher code.' };
-    }
-    const campaign = this.getCampaign(voucher.campaignId);
-    if (voucher.status === 'REDEEMED') {
-      return { valid: false, reason: 'Already used · Previously redeemed.', voucher, campaign };
-    }
-    if (voucher.status === 'EXPIRED') {
-      return { valid: false, reason: 'Voucher has expired.', voucher, campaign };
-    }
-    return { valid: true, voucher, campaign };
+  validateVoucherCode(rawCode: string, billAmount?: number | null): VoucherValidationState {
+    return validateVoucher({
+      code: rawCode,
+      vouchers: this.vouchers(),
+      campaigns: this.campaigns(),
+      terminalMerchantId: TERMINAL_MERCHANT_ID,
+      billAmount,
+    });
   }
 
   redeemVoucher(rawCode: string, billAmount: number): { ok: boolean; message: string } {
-    const check = this.validateVoucherCode(rawCode);
-    const now = new Date();
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const check = this.validateVoucherCode(rawCode, billAmount);
+    const timeStr = formatWibTime(Math.floor(Date.now() / 1000));
 
     if (!check.valid || !check.voucher || !check.campaign) {
-      if (check.voucher) {
+      const voucher = check.voucher;
+      const rejection = rejectionResult(check.badge);
+      if (voucher && rejection) {
         this.redemptionLogs.update((logs) => [
           {
             id: `R-${Date.now()}`,
             time: timeStr,
-            voucherCode: check.voucher!.code,
-            campaignId: check.voucher!.campaignId,
-            customerName: check.voucher!.customerName,
+            voucherCode: voucher.code,
+            campaignId: voucher.campaignId,
+            customerName: voucher.customerName,
             outlet: 'Senayan City',
-            billAmount: null,
-            result: 'ALREADY USED',
+            billAmount: rejection === 'BELOW MIN.' ? billAmount : null,
+            result: rejection,
           },
           ...logs,
         ]);
       }
-      return { ok: false, message: check.reason ?? 'Cannot redeem voucher.' };
-    }
-
-    if (billAmount < check.campaign.minTransaction) {
-      this.redemptionLogs.update((logs) => [
-        {
-          id: `R-${Date.now()}`,
-          time: timeStr,
-          voucherCode: check.voucher!.code,
-          campaignId: check.voucher!.campaignId,
-          customerName: check.voucher!.customerName,
-          outlet: 'Senayan City',
-          billAmount,
-          result: 'BELOW MIN.',
-        },
-        ...logs,
-      ]);
-      return {
-        ok: false,
-        message: `Bill IDR ${billAmount.toLocaleString('id-ID')} is below minimum IDR ${check.campaign.minTransaction.toLocaleString('id-ID')}.`,
-      };
+      return { ok: false, message: check.reason };
     }
 
     this.vouchers.update((list) =>
@@ -264,7 +242,7 @@ export class VoucherStoreService {
       ...logs,
     ]);
 
-    return { ok: true, message: 'Voucher successfully redeemed at Senayan City outlet!' };
+    return { ok: true, message: `Voucher successfully redeemed at Senayan City outlet · ${timeStr}.` };
   }
 
   resetDemo(): void {
