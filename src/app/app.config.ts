@@ -5,6 +5,9 @@ import { routes } from './app.routes';
 import { AuthPort } from './features/auth/application/auth.port';
 import { ApiAuthAdapter } from './features/auth/infrastructure/api-auth.adapter';
 import { InMemoryAuthAdapter } from './features/auth/infrastructure/in-memory-auth.adapter';
+import { CampaignPort } from './features/campaigns/application/campaign.port';
+import { ApiCampaignAdapter } from './features/campaigns/infrastructure/api-campaign.adapter';
+import { InMemoryCampaignAdapter } from './features/campaigns/infrastructure/in-memory-campaign.adapter';
 import { ClaimsPort } from './features/claims/application/claims.port';
 import { InMemoryClaimsAdapter } from './features/claims/infrastructure/in-memory-claims.adapter';
 import { MerchantAnalyticsPort } from './features/merchant-analytics/application/analytics.port';
@@ -22,6 +25,10 @@ export const appConfig: ApplicationConfig = {
       useClass: environment.useMockAuth ? InMemoryAuthAdapter : ApiAuthAdapter,
     },
     { provide: ClaimsPort, useClass: InMemoryClaimsAdapter },
+    {
+      provide: CampaignPort,
+      useClass: environment.useMockAuth ? InMemoryCampaignAdapter : ApiCampaignAdapter,
+    },
     {
       provide: MerchantRedemptionPort,
       useClass: environment.useMockAuth
